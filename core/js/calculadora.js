@@ -10,6 +10,8 @@ const defaults = {
 // grupo "atual" = já pago hoje; "futuro" = gasto que ainda vai começar (também entra na conta).
 const defaultCosts = [
   { name: "Supabase", value: 120.0, type: "fixo", grupo: "futuro" },
+  { name: "Google", value: 100.0, type: "fixo", grupo: "futuro" },
+  { name: "Apple Store", value: 560.0, type: "ano", grupo: "futuro" },
   { name: "n8n (VPS)", value: 425.0, type: "ano" },
   { name: "Evolution API", value: 400.0, type: "ano" },
   // a Evolution cobra mais conforme cresce o número de clientes: +R$ 35/mês a cada 10 ativos
@@ -26,6 +28,7 @@ const defaultCosts = [
 const CUSTO_IA = defaultCosts[defaultCosts.length - 1];
 const CUSTO_IA_PROSPECCAO = defaultCosts.find((c) => c.name.startsWith("IA prospecção"));
 const CUSTO_EVOLUTION_FAIXA = defaultCosts.find((c) => c.type === "faixa10");
+const NOVOS_FUTUROS = defaultCosts.filter((c) => ["Google", "Apple Store"].includes(c.name));
 const COSTS_KEY = "barbozap-calculadora-custos-v3";
 const costLists = {
   atual: document.getElementById("costList"),
@@ -52,6 +55,10 @@ function loadCosts() {
         const i = saved.findIndex((c) => String(c.name || "").startsWith("Evolution API"));
         saved.splice(i >= 0 ? i + 1 : saved.length, 0, { ...CUSTO_EVOLUTION_FAIXA });
       }
+      // listas salvas antes dos gastos futuros Google e Apple Store ganham esses itens
+      NOVOS_FUTUROS.forEach((novo) => {
+        if (!saved.some((c) => String(c.name || "").trim() === novo.name)) saved.push({ ...novo });
+      });
       return saved.map((c) => ({ ...c, grupo: grupoDoCusto(c) }));
     }
   } catch (err) {

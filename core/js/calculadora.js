@@ -12,6 +12,8 @@ const defaultCosts = [
   { name: "Supabase", value: 120.0, type: "fixo", grupo: "futuro" },
   { name: "n8n (VPS)", value: 425.0, type: "ano" },
   { name: "Evolution API", value: 400.0, type: "ano" },
+  // a Evolution cobra mais conforme cresce o número de clientes: +R$ 35/mês a cada 10 ativos
+  { name: "Evolution API (aumento por clientes)", value: 35.0, type: "faixa10" },
   { name: "Domínio", value: 180.0, type: "ano" },
   { name: "WhatsApp", value: 30.0, type: "fixo" },
   { name: "Claude", value: 120.0, type: "fixo" },
@@ -23,6 +25,7 @@ const defaultCosts = [
 ];
 const CUSTO_IA = defaultCosts[defaultCosts.length - 1];
 const CUSTO_IA_PROSPECCAO = defaultCosts.find((c) => c.name.startsWith("IA prospecção"));
+const CUSTO_EVOLUTION_FAIXA = defaultCosts.find((c) => c.type === "faixa10");
 const COSTS_KEY = "barbozap-calculadora-custos-v3";
 const costLists = {
   atual: document.getElementById("costList"),
@@ -44,6 +47,11 @@ function loadCosts() {
       if (!saved.some((c) => String(c.name || "").startsWith("Claude Console"))) saved.push({ ...CUSTO_IA });
       // listas salvas antes da IA da prospecção ganham esse custo
       if (!saved.some((c) => String(c.name || "").startsWith("IA prospecção"))) saved.push({ ...CUSTO_IA_PROSPECCAO });
+      // listas salvas antes do aumento da Evolution por faixa de clientes: entra logo depois da Evolution API
+      if (!saved.some((c) => c.type === "faixa10")) {
+        const i = saved.findIndex((c) => String(c.name || "").startsWith("Evolution API"));
+        saved.splice(i >= 0 ? i + 1 : saved.length, 0, { ...CUSTO_EVOLUTION_FAIXA });
+      }
       return saved.map((c) => ({ ...c, grupo: grupoDoCusto(c) }));
     }
   } catch (err) {
@@ -64,11 +72,12 @@ function saveCosts() {
 function monthlyAmount(cost, clients) {
   if (cost.type === "ano") return cost.value / 12;
   if (cost.type === "cliente") return cost.value * clients;
+  if (cost.type === "faixa10") return cost.value * Math.floor(clients / 10);
   return cost.value;
 }
 
 function costDetail(cost) {
-  const per = { fixo: "/mês", ano: "/ano", cliente: " por cliente" }[cost.type] || "";
+  const per = { fixo: "/mês", ano: "/ano", cliente: " por cliente", faixa10: "/mês a cada 10 clientes" }[cost.type] || "";
   return `${currency.format(cost.value)}${per}`;
 }
 
@@ -85,12 +94,13 @@ function addCostRow(cost = { name: "", value: 0, type: "fixo", grupo: "atual" })
       <option value="fixo">por mês</option>
       <option value="ano">por ano</option>
       <option value="cliente">por cliente</option>
+      <option value="faixa10">a cada 10 clientes</option>
     </select>
     <button class="cost-remove" type="button" aria-label="Remover custo" title="Remover custo">&times;</button>
   `;
   row.querySelector(".cost-name").value = cost.name || "";
   row.querySelector(".cost-value").value = Number(cost.value || 0).toFixed(2);
-  row.querySelector(".cost-type").value = ["fixo", "ano", "cliente"].includes(cost.type) ? cost.type : "fixo";
+  row.querySelector(".cost-type").value = ["fixo", "ano", "cliente", "faixa10"].includes(cost.type) ? cost.type : "fixo";
   row.querySelectorAll("input, select").forEach((el) =>
     el.addEventListener("input", () => {
       saveCosts();
@@ -195,11 +205,19 @@ function calculate() {
   const profitPerClient = clients > 0 ? netProfit / clients : 0;
   const costPerClient = clients > 0 ? totalCosts / clients : fixedCosts;
 
-  const contributionPerClient = price * (1 - taxRate) - asaasPerClient - otherPerClient;
-  const breakEvenClients =
-    contributionPerClient > 0
-      ? Math.ceil(fixedCosts / contributionPerClient)
-      : null;
+  // ponto de equilíbrio: menor número de clientes com lucro >= 0. Testado cliente a cliente
+  // porque alguns custos mudam com o número de clientes (ex.: Evolution a cada 10 clientes).
+  const lucroCom = (n) =>
+    price * n * (1 - taxRate) -
+    asaasPerClient * n -
+    costs.reduce((total, cost) => total + monthlyAmount(cost, n), 0);
+  let breakEvenClients = null;
+  for (let n = 0; n <= 5000; n += 1) {
+    if (lucroCom(n) >= 0) {
+      breakEvenClients = n;
+      break;
+    }
+  }
 
   output.revenue.textContent = currency.format(revenue);
   output.taxes.textContent = currency.format(taxes);

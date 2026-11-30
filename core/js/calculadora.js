@@ -18,7 +18,7 @@ const defaultCosts = [
   // a Evolution cobra mais conforme cresce o número de clientes: +R$ 35/mês a cada 10 ativos
   { name: "Evolution API (aumento por clientes)", value: 35.0, type: "faixa10" },
   { name: "Domínio", value: 180.0, type: "ano" },
-  { name: "WhatsApp", value: 30.0, type: "fixo" },
+  { name: "WhatsApp", value: 60.0, type: "fixo" },
   { name: "Claude", value: 120.0, type: "fixo" },
   // IA que lê as respostas da prospecção (Claude Haiku 5.5): 30 leads por dia útil = ~660 por mês,
   // ~40% respondem (com respostas automáticas) e ~2 leituras por conversa = ~530 chamadas x R$ 0,005
@@ -59,6 +59,10 @@ function loadCosts() {
       // listas salvas antes dos gastos futuros Google, Apple Store e Contador ganham esses itens
       NOVOS_FUTUROS.forEach((novo) => {
         if (!saved.some((c) => String(c.name || "").trim() === novo.name)) saved.push({ ...novo });
+      });
+      // o WhatsApp dobrou (R$ 30 -> R$ 60/mês): listas salvas com o valor antigo são atualizadas
+      saved.forEach((c) => {
+        if (String(c.name || "").trim() === "WhatsApp" && Number(c.value) === 30) c.value = 60;
       });
       return saved.map((c) => ({ ...c, grupo: grupoDoCusto(c) }));
     }

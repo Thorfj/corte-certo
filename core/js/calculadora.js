@@ -271,6 +271,7 @@ function calculate() {
   output.netProfit.classList.toggle("negative", netProfit < 0);
   output.statusPill.textContent =
     netProfit >= 0 ? "Operação positiva" : "Operação no prejuízo";
+  calculateSetup();
 }
 
 ids.forEach((id) => inputs[id].addEventListener("input", calculate));
@@ -282,6 +283,102 @@ document.getElementById("resetButton").addEventListener("click", () => {
   renderCosts(defaultCosts);
   saveCosts();
   calculate();
+});
+
+// ---------- Projeção Setup ----------
+// Cada configuração cobra o setup uma vez e vira um cliente pagando a mensalidade.
+// Mensalidade, impostos, Asaas, clientes atuais e custos vêm da aba Operação direta.
+const setupDefaults = { setupPrice: 200.0, setupsPerMonth: 5, setupCost: 0.0, setupMonths: 12 };
+const setupInputs = Object.fromEntries(
+  Object.keys(setupDefaults).map((id) => [id, document.getElementById(id)]),
+);
+
+function setupNumber(id) {
+  const value = Number.parseFloat(setupInputs[id].value);
+  return Number.isFinite(value) && value >= 0 ? value : 0;
+}
+
+function calculateSetup() {
+  const price = getNumber("monthlyPrice");
+  const clientesHoje = Math.floor(getNumber("clients"));
+  const asaas = getNumber("asaasCost");
+  const taxRate = Math.min(getNumber("taxRate"), 100) / 100;
+  const costs = readCosts();
+  const setupPrice = setupNumber("setupPrice");
+  const novosPorMes = Math.floor(setupNumber("setupsPerMonth"));
+  const setupCost = setupNumber("setupCost");
+  const meses = Math.min(Math.max(Math.floor(setupNumber("setupMonths")) || 1, 1), 36);
+
+  // lucro de cada configuração: setup menos impostos, taxa do Asaas da cobrança e custo direto
+  const lucroPorSetup = setupPrice * (1 - taxRate) - asaas - setupCost;
+  const receitaSetupMes = setupPrice * novosPorMes;
+
+  const linhas = [];
+  let acumulado = 0;
+  for (let m = 1; m <= meses; m += 1) {
+    const clientes = clientesHoje + novosPorMes * m; // os novos já pagam a mensalidade no mês da configuração
+    const mensalidades = price * clientes;
+    const receitaSetup = receitaSetupMes;
+    const receita = mensalidades + receitaSetup;
+    const custos =
+      receita * taxRate +
+      asaas * (clientes + novosPorMes) +
+      setupCost * novosPorMes +
+      costs.reduce((total, cost) => total + monthlyAmount(cost, clientes), 0);
+    const lucro = receita - custos;
+    acumulado += lucro;
+    linhas.push({ m, clientes, receitaSetup, mensalidades, custos, lucro, acumulado });
+  }
+  const fim = linhas[linhas.length - 1];
+
+  document.getElementById("setupMonthRevenue").textContent = currency.format(receitaSetupMes);
+  document.getElementById("setupMonthProfit").textContent = currency.format(lucroPorSetup * novosPorMes);
+  document.getElementById("setupProfitEach").textContent = currency.format(lucroPorSetup);
+  document.getElementById("setupPeriodRevenue").textContent = currency.format(receitaSetupMes * meses);
+  const total = document.getElementById("setupTotalProfit");
+  total.textContent = currency.format(fim.acumulado);
+  total.classList.toggle("positive", fim.acumulado >= 0);
+  total.classList.toggle("negative", fim.acumulado < 0);
+  document.querySelector("#tab-setup .result-label").textContent = `Lucro da operação em ${meses} ${meses === 1 ? "mês" : "meses"}`;
+  document.getElementById("setupClientsPill").textContent = `${fim.clientes} clientes no fim`;
+  document.getElementById("setupMrrPill").textContent = `Mensalidades no fim: ${currency.format(fim.mensalidades)}`;
+
+  document.getElementById("setupTableBody").innerHTML = linhas
+    .map(
+      (l) => `<tr>
+        <td>${l.m}º</td>
+        <td>${l.clientes}</td>
+        <td>${currency.format(l.receitaSetup)}</td>
+        <td>${currency.format(l.mensalidades)}</td>
+        <td>${currency.format(l.custos)}</td>
+        <td class="${l.lucro >= 0 ? "pos" : "neg"}">${currency.format(l.lucro)}</td>
+        <td class="${l.acumulado >= 0 ? "pos" : "neg"}">${currency.format(l.acumulado)}</td>
+      </tr>`,
+    )
+    .join("");
+}
+
+Object.values(setupInputs).forEach((input) => input.addEventListener("input", calculateSetup));
+document.getElementById("resetSetupButton").addEventListener("click", () => {
+  Object.entries(setupDefaults).forEach(([id, valor]) => {
+    setupInputs[id].value = id === "setupPrice" || id === "setupCost" ? valor.toFixed(2) : valor;
+  });
+  calculateSetup();
+});
+
+// ---------- abas ----------
+document.querySelectorAll(".tab-button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const target = button.dataset.tab;
+    document.querySelectorAll(".tab-button").forEach((item) => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-selected", String(active));
+    });
+    document
+      .querySelectorAll(".tab-panel")
+      .forEach((panel) => panel.classList.toggle("active", panel.dataset.panel === target));
+  });
 });
 
 renderCosts(loadCosts());

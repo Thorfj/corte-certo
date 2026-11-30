@@ -512,3 +512,83 @@
 .breakdown-row.breakdown-sub span {
   padding-left: 12px;
 }
+
+/* ---------- abas ---------- */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 5px;
+  width: fit-content;
+  max-width: 100%;
+  background: var(--cream-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  overflow-x: auto;
+}
+.tab-button {
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 11px 18px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 14px;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.tab-button.active {
+  background: var(--green);
+  color: #fff;
+}
+
+/* ---------- Projeção Setup: tabela mês a mês ---------- */
+.setup-tabela-panel {
+  margin-top: 24px;
+}
+.setup-tabela-scroll {
+  overflow-x: auto;
+}
+.setup-tabela {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.setup-tabela th {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.setup-tabela td {
+  text-align: right;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.setup-tabela th:first-child,
+.setup-tabela td:first-child {
+  text-align: left;
+}
+.setup-tabela tr:last-child td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+.setup-tabela td.pos {
+  color: var(--green);
+  font-weight: 600;
+}
+.setup-tabela td.neg {
+  color: var(--brick);
+  font-weight: 600;
+}
+#tab-setup .metric.highlight {
+  grid-column: 1 / -1;
+}

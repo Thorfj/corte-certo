@@ -24,3 +24,4 @@ Cada post tem duas versões: `<slug>-1280.jpg` (topo do post) e
 | indicacao-cliente-traz-amigo | https://images.unsplash.com/photo-1593702295094-aea22597af65 |
 | falar-com-humano | https://images.unsplash.com/photo-1593702288056-7927b442d0fa |
 | tempo-de-voltar-cada-servico | https://images.unsplash.com/photo-1635273051937-a0ddef9573b6 |
+| mensagens-whatsapp-cliente-responde | https://images.unsplash.com/photo-1519500528352-2d1460418d41 |

@@ -12,6 +12,18 @@
 
 const BLOG_POSTS = [
   {
+    slug: "mensagens-whatsapp-cliente-responde",
+    image: "/assets/img/blog/mensagens-whatsapp-cliente-responde",
+    title: "Mensagens de WhatsApp que o cliente responde: exemplos prontos pra barbearia",
+    excerpt:
+      "Confirmação, lembrete, remarcação depois da falta e pedido de avaliação. Modelos curtos, no tom de conversa, pra copiar e adaptar.",
+    category: "atendimento",
+    categoryLabel: "Atendimento",
+    date: "30 nov 2026",
+    readTime: "3 min",
+    featured: false,
+  },
+  {
     slug: "tempo-de-voltar-cada-servico",
     image: "/assets/img/blog/tempo-de-voltar-cada-servico",
     title: "Cada serviço tem seu tempo: quando chamar o cliente de volta",

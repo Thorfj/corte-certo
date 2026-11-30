@@ -592,3 +592,7 @@
 #tab-setup .metric.highlight {
   grid-column: 1 / -1;
 }
+
+.setup-tabela tr.marco td {
+  background: var(--green-soft, #e8f6ee);
+}

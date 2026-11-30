@@ -418,38 +418,8 @@
   font-size: 13px;
 }
 
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 24px;
-  padding: 5px;
-  width: fit-content;
-  max-width: 100%;
-  background: var(--cream-2);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  overflow-x: auto;
-}
 
-.tab-button {
-  border: 0;
-  cursor: pointer;
-  white-space: nowrap;
-  padding: 11px 18px;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--muted);
-  font-weight: 700;
-  font-size: 14px;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease;
-}
 
-.tab-button.active {
-  background: var(--green);
-  color: #fff;
-}
 
 .tab-panel {
   display: none;
@@ -517,6 +487,3 @@
   }
 }
 
-#tab-parcerias .metric.highlight {
-  grid-column: 1 / -1;
-}

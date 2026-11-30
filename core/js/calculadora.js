@@ -131,7 +131,6 @@ const output = {
   breakEven: document.getElementById("breakEven"),
   taxes: document.getElementById("taxes"),
   asaasTotal: document.getElementById("asaasTotal"),
-  partnerCommissionCost: document.getElementById("partnerCommissionCost"),
   totalCosts: document.getElementById("totalCosts"),
   marginPill: document.getElementById("marginPill"),
   statusPill: document.getElementById("statusPill"),
@@ -170,16 +169,7 @@ function calculate() {
   const asaasTotal = asaasPerClient * clients;
   const listedCosts = fixedCosts + otherPerClient * clients;
 
-  // comissão de parceiros: uma mensalidade por cliente indicado, só no mês da indicação
-  const channelClients = Math.min(
-    clients,
-    Math.floor(
-      Number.parseFloat(document.getElementById("partnerClients")?.value) || 0,
-    ),
-  );
-  const partnerCommissionTotal = price * channelClients;
-
-  const totalCosts = taxes + asaasTotal + listedCosts + partnerCommissionTotal;
+  const totalCosts = taxes + asaasTotal + listedCosts;
   const netProfit = revenue - totalCosts;
   const margin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
   const profitPerClient = clients > 0 ? netProfit / clients : 0;
@@ -205,9 +195,6 @@ function calculate() {
     line.append(label, amount);
     costBreakdown.appendChild(line);
   });
-  output.partnerCommissionCost.textContent = currency.format(
-    partnerCommissionTotal,
-  );
   output.totalCosts.textContent = currency.format(totalCosts);
   output.netProfit.textContent = currency.format(netProfit);
   output.profitPerClient.textContent = currency.format(profitPerClient);
@@ -233,114 +220,7 @@ document.getElementById("resetButton").addEventListener("click", () => {
   renderCosts(defaultCosts);
   saveCosts();
   calculate();
-  if (typeof calculatePartnerships === "function") calculatePartnerships();
-});
-
-const partnerDefaults = {
-  partnerClients: 2,
-};
-const partnerInputs = Object.fromEntries(
-  Object.keys(partnerDefaults).map((id) => [id, document.getElementById(id)]),
-);
-const partnerOutputIds = [
-  "partnerNetProfit",
-  "partnerPaybackPill",
-  "partnerStatusPill",
-  "partnerCommissionTotal",
-  "partnerProfitPerClient",
-  "partnerYearPerClient",
-  "partnerCommissionPerClient",
-  "partnerRevenue",
-  "partnerCommissionCost2",
-  "partnerTaxes",
-  "partnerAsaasTotal",
-  "partnerTotalCosts",
-];
-const partnerOutput = Object.fromEntries(
-  partnerOutputIds.map((id) => [id, document.getElementById(id)]),
-);
-
-function partnerNumber(id) {
-  const value = Number.parseFloat(partnerInputs[id].value);
-  return Number.isFinite(value) && value >= 0 ? value : 0;
-}
-
-// Comissão única: o parceiro recebe uma mensalidade por cliente indicado, no mês da
-// indicação. Do 2º mês em diante o cliente rende a mensalidade menos impostos e Asaas.
-function calculatePartnerships() {
-  const price = getNumber("monthlyPrice");
-  const clients = Math.floor(partnerNumber("partnerClients"));
-  const taxRate = Math.min(getNumber("taxRate"), 100) / 100;
-  const asaas = getNumber("asaasCost");
-
-  const commissionPerClient = price;
-  const revenue = price * clients;
-  const commissionTotal = commissionPerClient * clients;
-  const taxes = revenue * taxRate;
-  const asaasTotal = asaas * clients;
-  const firstMonthCosts = commissionTotal + taxes + asaasTotal;
-
-  const monthlyPerClient = price * (1 - taxRate) - asaas; // a partir do 2º mês
-  const yearPerClient = monthlyPerClient * 12 - commissionPerClient;
-  const yearTotal = yearPerClient * clients;
-  // mês em que o acumulado do cliente cobre a comissão (o mês da indicação conta como o 1º)
-  const payback =
-    monthlyPerClient > 0 ? Math.max(1, Math.ceil(commissionPerClient / monthlyPerClient)) : null;
-
-  partnerOutput.partnerCommissionPerClient.textContent = currency.format(commissionPerClient);
-  partnerOutput.partnerRevenue.textContent = currency.format(revenue);
-  partnerOutput.partnerCommissionTotal.textContent = currency.format(commissionTotal);
-  partnerOutput.partnerCommissionCost2.textContent = currency.format(commissionTotal);
-  partnerOutput.partnerTaxes.textContent = currency.format(taxes);
-  partnerOutput.partnerAsaasTotal.textContent = currency.format(asaasTotal);
-  partnerOutput.partnerTotalCosts.textContent = currency.format(firstMonthCosts);
-  partnerOutput.partnerProfitPerClient.textContent = currency.format(monthlyPerClient);
-  partnerOutput.partnerYearPerClient.textContent = currency.format(yearPerClient);
-  partnerOutput.partnerNetProfit.textContent = currency.format(yearTotal);
-  partnerOutput.partnerPaybackPill.textContent =
-    payback === null
-      ? "Comissão não se paga"
-      : `Comissão se paga no ${payback}º mês`;
-  partnerOutput.partnerStatusPill.textContent =
-    yearTotal >= 0 ? "Canal positivo" : "Canal no prejuízo";
-  partnerOutput.partnerNetProfit.classList.toggle("positive", yearTotal >= 0);
-  partnerOutput.partnerNetProfit.classList.toggle("negative", yearTotal < 0);
-}
-
-Object.keys(partnerDefaults).forEach((id) =>
-  partnerInputs[id].addEventListener("input", () => {
-    calculatePartnerships();
-    calculate();
-  }),
-);
-document.getElementById("resetPartnerButton").addEventListener("click", () => {
-  Object.keys(partnerDefaults).forEach((id) => {
-    partnerInputs[id].value = partnerDefaults[id];
-  });
-  calculatePartnerships();
-  calculate();
-});
-
-["monthlyPrice", "taxRate", "asaasCost"].forEach((id) => {
-  inputs[id].addEventListener("input", calculatePartnerships);
-});
-
-document.querySelectorAll(".tab-button").forEach((button) => {
-  button.addEventListener("click", () => {
-    const target = button.dataset.tab;
-    document.querySelectorAll(".tab-button").forEach((item) => {
-      const active = item === button;
-      item.classList.toggle("active", active);
-      item.setAttribute("aria-selected", String(active));
-    });
-    document
-      .querySelectorAll(".tab-panel")
-      .forEach((panel) =>
-        panel.classList.toggle("active", panel.dataset.panel === target),
-      );
-  });
 });
 
 renderCosts(loadCosts());
-calculatePartnerships();
 calculate();

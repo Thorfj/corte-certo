@@ -343,17 +343,19 @@ function calculateSetup() {
     if (mesMeta === null && clientes >= clientesMeta) mesMeta = m;
     linhas.push({ m, clientes, lucro, p, parceiroSetup, parceiroRec, parceiro: parceiroSetup + parceiroRec, voce });
   }
-  const fim = linhas[linhas.length - 1];
   const soma = (campo) => linhas.reduce((t, l) => t + l[campo], 0);
 
+  // lucro total = tudo o que sobra no período (setup líquido + lucro recorrente), dividido entre os dois
   const seuTotal = soma("voce");
+  const parceiroTotal = soma("parceiro");
+  const lucroTotal = seuTotal + parceiroTotal;
   const principal = document.getElementById("setupTotalProfit");
-  principal.textContent = currency.format(seuTotal);
-  principal.classList.toggle("positive", seuTotal >= 0);
-  principal.classList.toggle("negative", seuTotal < 0);
+  principal.textContent = currency.format(lucroTotal);
+  principal.classList.toggle("positive", lucroTotal >= 0);
+  principal.classList.toggle("negative", lucroTotal < 0);
   document.getElementById("setupMainLabel").textContent = semRitmo
-    ? `Seu ganho em ${meses} meses (sem novos clientes)`
-    : `Seu ganho até bater a meta (${meses} ${meses === 1 ? "mês" : "meses"})`;
+    ? `Lucro total em ${meses} meses (sem novos clientes)`
+    : `Lucro total até bater a meta (${meses} ${meses === 1 ? "mês" : "meses"})`;
   document.getElementById("setupPositivePill").textContent = mesPositivo
     ? `Positivo a partir do ${mesPositivo}º mês`
     : "Não fica positivo no período";
@@ -370,13 +372,8 @@ function calculateSetup() {
     : mesesMeta === 0
       ? "Meta de clientes já atingida"
       : `Meta em ${mesesMeta} meses (${anos(mesesMeta)})`;
-  document.getElementById("setupPartnerTotal").textContent = currency.format(soma("parceiro"));
-  document.getElementById("setupPartnerSetup").textContent = currency.format(soma("parceiroSetup"));
-  document.getElementById("setupEndProfit").textContent = currency.format(fim.lucro);
-  document.getElementById("setupEndPct").textContent = pct(fim.p);
-  document.getElementById("setupEndSplitLabel").textContent = `Divisão no ${fim.m}º mês (${fim.clientes} clientes)`;
-  document.getElementById("setupEndSplit").textContent =
-    `Você ${currency.format(fim.voce)} · Parceiro ${currency.format(fim.parceiro)}`;
+  document.getElementById("setupPartnerTotal").textContent = currency.format(parceiroTotal);
+  document.getElementById("setupYouTotal").textContent = currency.format(seuTotal);
   document.getElementById("setupTabelaNota").textContent =
     `${clientesHoje} clientes hoje + ${novosPorMes} configurações por mês. Meta: ${clientesMeta} clientes = lucro recorrente de ${currency.format(meta)}.`;
 

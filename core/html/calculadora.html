@@ -11,7 +11,7 @@
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet" />
   <link href="/assets/css/global.css" rel="stylesheet">
-  <link href="../css/calculadora.css" rel="stylesheet">
+  <link href="../css/calculadora.css?v=20261130b" rel="stylesheet">
   </link>
   </link>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -83,8 +83,14 @@
               </div>
               <div class="section-label">Custos da operação</div>
               <div class="field full">
-                <div class="cost-list" id="costList"></div>
-                <button class="btn-ghost btn-sm add-cost" id="addCost" type="button">+ Adicionar custo</button>
+                <p class="cost-group-title">Gastos atuais <span>o que já pago hoje</span></p>
+                <div class="cost-list" data-grupo="atual" id="costList"></div>
+                <button class="btn-ghost btn-sm add-cost" id="addCost" type="button">+ Adicionar gasto atual</button>
+              </div>
+              <div class="field full">
+                <p class="cost-group-title">Gastos futuros <span>o que vou ter · já somados na conta</span></p>
+                <div class="cost-list" data-grupo="futuro" id="costListFuturo"></div>
+                <button class="btn-ghost btn-sm add-cost" id="addCostFuturo" type="button">+ Adicionar gasto futuro</button>
                 <small>Cada custo pode ser por mês, por ano (dividido por 12 no mês) ou por cliente.</small>
               </div>
             </div>
@@ -175,7 +181,7 @@
       </div>
     </div>
   </footer>
-  <script src="../js/calculadora.js?v=20261130"></script>
+  <script src="../js/calculadora.js?v=20261130b"></script>
 </body>
 
 </html>

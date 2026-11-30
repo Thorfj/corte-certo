@@ -7,8 +7,9 @@ const defaults = {
 
 // Custos da operação direta: cada item é por mês, por ano (vira 1/12 por mês)
 // ou por cliente. A lista fica salva neste navegador para não precisar digitar de novo.
+// grupo "atual" = já pago hoje; "futuro" = gasto que ainda vai começar (também entra na conta).
 const defaultCosts = [
-  { name: "Supabase", value: 120.0, type: "fixo" },
+  { name: "Supabase", value: 120.0, type: "fixo", grupo: "futuro" },
   { name: "n8n (VPS)", value: 425.0, type: "ano" },
   { name: "Evolution API", value: 400.0, type: "ano" },
   { name: "Domínio", value: 180.0, type: "ano" },
@@ -23,8 +24,17 @@ const defaultCosts = [
 const CUSTO_IA = defaultCosts[defaultCosts.length - 1];
 const CUSTO_IA_PROSPECCAO = defaultCosts.find((c) => c.name.startsWith("IA prospecção"));
 const COSTS_KEY = "barbozap-calculadora-custos-v3";
-const costList = document.getElementById("costList");
+const costLists = {
+  atual: document.getElementById("costList"),
+  futuro: document.getElementById("costListFuturo"),
+};
 const costBreakdown = document.getElementById("costBreakdown");
+
+// listas antigas não tinham grupo: tudo vira "atual", menos o Supabase, que ainda não é pago
+function grupoDoCusto(cost) {
+  if (cost.grupo === "atual" || cost.grupo === "futuro") return cost.grupo;
+  return String(cost.name || "").startsWith("Supabase") ? "futuro" : "atual";
+}
 
 function loadCosts() {
   try {
@@ -34,12 +44,12 @@ function loadCosts() {
       if (!saved.some((c) => String(c.name || "").startsWith("Claude Console"))) saved.push({ ...CUSTO_IA });
       // listas salvas antes da IA da prospecção ganham esse custo
       if (!saved.some((c) => String(c.name || "").startsWith("IA prospecção"))) saved.push({ ...CUSTO_IA_PROSPECCAO });
-      return saved;
+      return saved.map((c) => ({ ...c, grupo: grupoDoCusto(c) }));
     }
   } catch (err) {
     // sem armazenamento disponível: usa o exemplo
   }
-  return defaultCosts.map((cost) => ({ ...cost }));
+  return defaultCosts.map((cost) => ({ ...cost, grupo: grupoDoCusto(cost) }));
 }
 
 function saveCosts() {
@@ -62,7 +72,7 @@ function costDetail(cost) {
   return `${currency.format(cost.value)}${per}`;
 }
 
-function addCostRow(cost = { name: "", value: 0, type: "fixo" }) {
+function addCostRow(cost = { name: "", value: 0, type: "fixo", grupo: "atual" }) {
   const row = document.createElement("div");
   row.className = "cost-row";
   row.innerHTML = `
@@ -92,31 +102,41 @@ function addCostRow(cost = { name: "", value: 0, type: "fixo" }) {
     saveCosts();
     calculate();
   });
-  costList.appendChild(row);
+  costLists[grupoDoCusto(cost)].appendChild(row);
   return row;
 }
 
 function readCosts() {
-  return [...costList.querySelectorAll(".cost-row")].map((row) => {
-    const value = Number.parseFloat(row.querySelector(".cost-value").value);
-    return {
-      name: row.querySelector(".cost-name").value.trim(),
-      value: Number.isFinite(value) && value >= 0 ? value : 0,
-      type: row.querySelector(".cost-type").value,
-    };
-  });
+  return Object.entries(costLists).flatMap(([grupo, lista]) =>
+    [...lista.querySelectorAll(".cost-row")].map((row) => {
+      const value = Number.parseFloat(row.querySelector(".cost-value").value);
+      return {
+        name: row.querySelector(".cost-name").value.trim(),
+        value: Number.isFinite(value) && value >= 0 ? value : 0,
+        type: row.querySelector(".cost-type").value,
+        grupo,
+      };
+    }),
+  );
 }
 
 function renderCosts(costs) {
-  costList.innerHTML = "";
+  Object.values(costLists).forEach((lista) => {
+    lista.innerHTML = "";
+  });
   costs.forEach((cost) => addCostRow(cost));
 }
 
-document.getElementById("addCost").addEventListener("click", () => {
-  addCostRow().querySelector(".cost-name").focus();
-  saveCosts();
-  calculate();
-});
+[
+  ["addCost", "atual"],
+  ["addCostFuturo", "futuro"],
+].forEach(([botao, grupo]) =>
+  document.getElementById(botao).addEventListener("click", () => {
+    addCostRow({ name: "", value: 0, type: "fixo", grupo }).querySelector(".cost-name").focus();
+    saveCosts();
+    calculate();
+  }),
+);
 
 const ids = Object.keys(defaults);
 const inputs = Object.fromEntries(
@@ -184,16 +204,33 @@ function calculate() {
   output.revenue.textContent = currency.format(revenue);
   output.taxes.textContent = currency.format(taxes);
   output.asaasTotal.textContent = currency.format(asaasTotal);
+  // detalhamento separado: gastos atuais e gastos futuros, cada um com subtotal
   costBreakdown.innerHTML = "";
-  costs.forEach((cost) => {
-    const line = document.createElement("div");
-    line.className = "breakdown-row";
-    const label = document.createElement("span");
-    label.textContent = `${cost.name || "Custo sem nome"} (${costDetail(cost)})`;
-    const amount = document.createElement("strong");
-    amount.textContent = currency.format(monthlyAmount(cost, clients));
-    line.append(label, amount);
-    costBreakdown.appendChild(line);
+  [
+    ["atual", "Gastos atuais"],
+    ["futuro", "Gastos futuros"],
+  ].forEach(([grupo, titulo]) => {
+    const doGrupo = costs.filter((cost) => cost.grupo === grupo);
+    if (!doGrupo.length) return;
+    const subtotal = doGrupo.reduce((total, cost) => total + monthlyAmount(cost, clients), 0);
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "breakdown-row breakdown-group";
+    const nome = document.createElement("span");
+    nome.textContent = titulo;
+    const valor = document.createElement("strong");
+    valor.textContent = currency.format(subtotal);
+    cabecalho.append(nome, valor);
+    costBreakdown.appendChild(cabecalho);
+    doGrupo.forEach((cost) => {
+      const line = document.createElement("div");
+      line.className = "breakdown-row breakdown-sub";
+      const label = document.createElement("span");
+      label.textContent = `${cost.name || "Custo sem nome"} (${costDetail(cost)})`;
+      const amount = document.createElement("strong");
+      amount.textContent = currency.format(monthlyAmount(cost, clients));
+      line.append(label, amount);
+      costBreakdown.appendChild(line);
+    });
   });
   output.totalCosts.textContent = currency.format(totalCosts);
   output.netProfit.textContent = currency.format(netProfit);

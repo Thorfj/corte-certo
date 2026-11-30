@@ -487,3 +487,28 @@
   }
 }
 
+
+/* custos da operação: gastos atuais x gastos futuros */
+.cost-group-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.cost-group-title span {
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 6px;
+}
+.cost-list[data-grupo="futuro"] .cost-row {
+  border-left: 3px solid #f2a541;
+  padding-left: 8px;
+}
+.breakdown-row.breakdown-group span,
+.breakdown-row.breakdown-group strong {
+  font-weight: 700;
+  color: #fff;
+}
+.breakdown-row.breakdown-sub span {
+  padding-left: 12px;
+}

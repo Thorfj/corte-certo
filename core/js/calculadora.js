@@ -332,13 +332,24 @@ function calculateSetup() {
   const linhas = [];
   let mesPositivo = null;
   let mesMeta = null;
+  // empate: no começo o parceiro ganha mais (fica com o setup). No primeiro mês em que o seu ganho
+  // acumulado alcança o acumulado do parceiro (setup + recorrente), a divisão do recorrente já vira
+  // a % máxima (50/50) e fica assim daí em diante
+  let mesEmpate = null;
+  let acumVoce = 0;
+  let acumParceiro = 0;
   for (let m = 1; m <= meses; m += 1) {
     const clientes = clientesHoje + novosPorMes * m;
     const lucro = lucroRecorrente(clientes);
-    const p = pctParceiro(lucro);
-    const parceiroRec = lucro > 0 ? lucro * p : 0;
     const parceiroSetup = setupLiquido * novosPorMes;
+    let p = pctParceiro(lucro);
+    if (mesEmpate !== null && lucro > 0) p = pctMax;
+    const parceiroRec = lucro > 0 ? lucro * p : 0;
     const voce = lucro - parceiroRec;
+    acumVoce += voce;
+    acumParceiro += parceiroSetup + parceiroRec;
+    // a partir do mês seguinte ao empate a divisão já é a máxima
+    if (mesEmpate === null && acumVoce >= acumParceiro && acumParceiro > 0) mesEmpate = m + 1;
     if (mesPositivo === null && lucro > 0) mesPositivo = m;
     if (mesMeta === null && clientes >= clientesMeta) mesMeta = m;
     linhas.push({ m, clientes, lucro, p, parceiroSetup, parceiroRec, parceiro: parceiroSetup + parceiroRec, voce });
@@ -356,9 +367,11 @@ function calculateSetup() {
   document.getElementById("setupMainLabel").textContent = semRitmo
     ? `Lucro total em ${meses} meses (sem novos clientes)`
     : `Lucro total até bater a meta (${meses} ${meses === 1 ? "mês" : "meses"})`;
-  document.getElementById("setupPositivePill").textContent = mesPositivo
-    ? `Positivo a partir do ${mesPositivo}º mês`
-    : "Não fica positivo no período";
+  document.getElementById("setupPositivePill").textContent = mesEmpate
+    ? `${percent.format(pctMax * 100)}% do parceiro a partir do ${mesEmpate}º mês (ganhos acumulados empatam)`
+    : mesPositivo
+      ? `Positivo a partir do ${mesPositivo}º mês`
+      : "Não fica positivo no período";
   const anos = (n) => {
     const a = Math.floor(n / 12);
     const r = n % 12;
@@ -379,7 +392,7 @@ function calculateSetup() {
 
   document.getElementById("setupTableBody").innerHTML = linhas
     .map(
-      (l) => `<tr class="${l.m === mesPositivo || l.m === mesMeta ? "marco" : ""}">
+      (l) => `<tr class="${l.m === mesEmpate || l.m === mesMeta ? "marco" : ""}">
         <td>${l.m}º</td>
         <td>${l.clientes}</td>
         <td class="${l.lucro >= 0 ? "pos" : "neg"}">${currency.format(l.lucro)}</td>

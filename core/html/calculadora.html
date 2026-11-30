@@ -11,7 +11,7 @@
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet" />
   <link href="/assets/css/global.css" rel="stylesheet">
-  <link href="../css/calculadora.css" rel="stylesheet">
+  <link href="../css/calculadora.css?v=20261130b" rel="stylesheet">
   </link>
   </link>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -39,10 +39,6 @@
           Ajuste preço, número de clientes, impostos e custos da operação para estimar faturamento, margem e ponto de equilíbrio.
         </p>
       </section>
-      <div aria-label="Tipos de projeção" class="tabs" role="tablist">
-        <button aria-selected="true" class="tab-button active" data-tab="operacao" role="tab" type="button">Operação direta</button>
-        <button aria-selected="false" class="tab-button" data-tab="parcerias" role="tab" type="button">Canal de parcerias</button>
-      </div>
       <section class="tab-panel active" data-panel="operacao" id="tab-operacao">
         <div class="calculator-grid">
           <section class="panel" id="premissas">
@@ -87,8 +83,14 @@
               </div>
               <div class="section-label">Custos da operação</div>
               <div class="field full">
-                <div class="cost-list" id="costList"></div>
-                <button class="btn-ghost btn-sm add-cost" id="addCost" type="button">+ Adicionar custo</button>
+                <p class="cost-group-title">Gastos atuais <span>o que já pago hoje</span></p>
+                <div class="cost-list" data-grupo="atual" id="costList"></div>
+                <button class="btn-ghost btn-sm add-cost" id="addCost" type="button">+ Adicionar gasto atual</button>
+              </div>
+              <div class="field full">
+                <p class="cost-group-title">Gastos futuros <span>o que vou ter · já somados na conta</span></p>
+                <div class="cost-list" data-grupo="futuro" id="costListFuturo"></div>
+                <button class="btn-ghost btn-sm add-cost" id="addCostFuturo" type="button">+ Adicionar gasto futuro</button>
                 <small>Cada custo pode ser por mês, por ano (dividido por 12 no mês) ou por cliente.</small>
               </div>
             </div>
@@ -144,73 +146,10 @@
                 <strong id="asaasTotal">R$ 0,00</strong>
               </div>
               <div id="costBreakdown"></div>
-              <div class="breakdown-row">
-                <span>Comissões de parceiros (indicações do mês)</span>
-                <strong id="partnerCommissionCost">R$ 0,00</strong>
-              </div>
               <div class="breakdown-row total">
                 <span>Custos totais</span>
                 <strong id="totalCosts">R$ 0,00</strong>
               </div>
-            </div>
-          </section>
-        </div>
-      </section>
-      <section class="tab-panel" data-panel="parcerias" id="tab-parcerias">
-        <div class="calculator-grid" id="parcerias">
-          <section class="panel">
-            <div class="panel-title">
-              <div>
-                <h2>Premissas das parcerias</h2>
-                <p>O parceiro recebe uma mensalidade por cliente indicado, uma vez só.</p>
-              </div>
-              <span class="eyebrow">Entradas</span>
-            </div>
-            <div class="field-grid">
-              <div class="field full">
-                <label for="partnerClients">Novos clientes via parceiros no mês</label>
-                <div class="input-wrap"><input id="partnerClients" min="0" step="1" type="number" value="2" /><span class="input-suffix">clientes</span></div>
-                <small>Clientes indicados que começaram a pagar neste mês.</small>
-              </div>
-              <div class="section-label">Comissão</div>
-              <div class="field full">
-                <span class="field-label">Comissão por cliente indicado</span>
-                <div class="commission-box">
-                  <strong id="partnerCommissionPerClient">R$ 0,00</strong>
-                  <span>1 mensalidade, paga uma vez no mês da indicação</span>
-                </div>
-                <small>Acompanha a mensalidade da aba Operação direta.</small>
-              </div>
-            </div>
-            <div class="actions">
-              <button class="btn-ghost btn-sm reset-button" id="resetPartnerButton" type="button">Restaurar exemplo</button>
-              <p class="assumption">A projeção de 12 meses considera que o cliente indicado continua pagando o ano todo.</p>
-            </div>
-          </section>
-          <section aria-live="polite" class="panel results-panel">
-            <div class="panel-title">
-              <div>
-                <h2>Resultado das parcerias</h2>
-                <p>O que os clientes indicados neste mês trazem.</p>
-              </div>
-              <span class="eyebrow" style="color:#e1b5ae">Saída</span>
-            </div>
-            <div class="main-result">
-              <span class="result-label">Lucro desses clientes em 12 meses</span>
-              <strong id="partnerNetProfit">R$ 0,00</strong>
-              <div class="result-meta"><span class="pill" id="partnerPaybackPill">Comissão volta em 0 meses</span><span class="pill" id="partnerStatusPill">Canal positivo</span></div>
-            </div>
-            <div class="metrics">
-              <div class="metric"><span>Comissão total (paga uma vez)</span><strong id="partnerCommissionTotal">R$ 0,00</strong></div>
-              <div class="metric"><span>Lucro por cliente a partir do 2º mês</span><strong id="partnerProfitPerClient">R$ 0,00</strong></div>
-              <div class="metric highlight"><span>Lucro por cliente em 12 meses</span><strong id="partnerYearPerClient">R$ 0,00</strong></div>
-            </div>
-            <div class="breakdown">
-              <div class="breakdown-row"><span>Receita no mês da indicação</span><strong id="partnerRevenue">R$ 0,00</strong></div>
-              <div class="breakdown-row"><span>Comissão dos parceiros</span><strong id="partnerCommissionCost2">R$ 0,00</strong></div>
-              <div class="breakdown-row"><span>Impostos</span><strong id="partnerTaxes">R$ 0,00</strong></div>
-              <div class="breakdown-row"><span>Asaas</span><strong id="partnerAsaasTotal">R$ 0,00</strong></div>
-              <div class="breakdown-row total"><span>Custos no mês da indicação</span><strong id="partnerTotalCosts">R$ 0,00</strong></div>
             </div>
           </section>
         </div>
@@ -242,7 +181,7 @@
       </div>
     </div>
   </footer>
-  <script src="../js/calculadora.js?v=20261107"></script>
+  <script src="../js/calculadora.js?v=20261130c"></script>
 </body>
 
 </html>

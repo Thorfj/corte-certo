@@ -7,10 +7,13 @@ const defaults = {
 
 // Custos da operação direta: cada item é por mês, por ano (vira 1/12 por mês)
 // ou por cliente. A lista fica salva neste navegador para não precisar digitar de novo.
+// grupo "atual" = já pago hoje; "futuro" = gasto que ainda vai começar (também entra na conta).
 const defaultCosts = [
-  { name: "Supabase", value: 120.0, type: "fixo" },
+  { name: "Supabase", value: 120.0, type: "fixo", grupo: "futuro" },
   { name: "n8n (VPS)", value: 425.0, type: "ano" },
   { name: "Evolution API", value: 400.0, type: "ano" },
+  // a Evolution cobra mais conforme cresce o número de clientes: +R$ 35/mês a cada 10 ativos
+  { name: "Evolution API (aumento por clientes)", value: 35.0, type: "faixa10" },
   { name: "Domínio", value: 180.0, type: "ano" },
   { name: "WhatsApp", value: 30.0, type: "fixo" },
   { name: "Claude", value: 120.0, type: "fixo" },
@@ -22,9 +25,19 @@ const defaultCosts = [
 ];
 const CUSTO_IA = defaultCosts[defaultCosts.length - 1];
 const CUSTO_IA_PROSPECCAO = defaultCosts.find((c) => c.name.startsWith("IA prospecção"));
+const CUSTO_EVOLUTION_FAIXA = defaultCosts.find((c) => c.type === "faixa10");
 const COSTS_KEY = "barbozap-calculadora-custos-v3";
-const costList = document.getElementById("costList");
+const costLists = {
+  atual: document.getElementById("costList"),
+  futuro: document.getElementById("costListFuturo"),
+};
 const costBreakdown = document.getElementById("costBreakdown");
+
+// listas antigas não tinham grupo: tudo vira "atual", menos o Supabase, que ainda não é pago
+function grupoDoCusto(cost) {
+  if (cost.grupo === "atual" || cost.grupo === "futuro") return cost.grupo;
+  return String(cost.name || "").startsWith("Supabase") ? "futuro" : "atual";
+}
 
 function loadCosts() {
   try {
@@ -34,12 +47,17 @@ function loadCosts() {
       if (!saved.some((c) => String(c.name || "").startsWith("Claude Console"))) saved.push({ ...CUSTO_IA });
       // listas salvas antes da IA da prospecção ganham esse custo
       if (!saved.some((c) => String(c.name || "").startsWith("IA prospecção"))) saved.push({ ...CUSTO_IA_PROSPECCAO });
-      return saved;
+      // listas salvas antes do aumento da Evolution por faixa de clientes: entra logo depois da Evolution API
+      if (!saved.some((c) => c.type === "faixa10")) {
+        const i = saved.findIndex((c) => String(c.name || "").startsWith("Evolution API"));
+        saved.splice(i >= 0 ? i + 1 : saved.length, 0, { ...CUSTO_EVOLUTION_FAIXA });
+      }
+      return saved.map((c) => ({ ...c, grupo: grupoDoCusto(c) }));
     }
   } catch (err) {
     // sem armazenamento disponível: usa o exemplo
   }
-  return defaultCosts.map((cost) => ({ ...cost }));
+  return defaultCosts.map((cost) => ({ ...cost, grupo: grupoDoCusto(cost) }));
 }
 
 function saveCosts() {
@@ -54,15 +72,16 @@ function saveCosts() {
 function monthlyAmount(cost, clients) {
   if (cost.type === "ano") return cost.value / 12;
   if (cost.type === "cliente") return cost.value * clients;
+  if (cost.type === "faixa10") return cost.value * Math.floor(clients / 10);
   return cost.value;
 }
 
 function costDetail(cost) {
-  const per = { fixo: "/mês", ano: "/ano", cliente: " por cliente" }[cost.type] || "";
+  const per = { fixo: "/mês", ano: "/ano", cliente: " por cliente", faixa10: "/mês a cada 10 clientes" }[cost.type] || "";
   return `${currency.format(cost.value)}${per}`;
 }
 
-function addCostRow(cost = { name: "", value: 0, type: "fixo" }) {
+function addCostRow(cost = { name: "", value: 0, type: "fixo", grupo: "atual" }) {
   const row = document.createElement("div");
   row.className = "cost-row";
   row.innerHTML = `
@@ -75,12 +94,13 @@ function addCostRow(cost = { name: "", value: 0, type: "fixo" }) {
       <option value="fixo">por mês</option>
       <option value="ano">por ano</option>
       <option value="cliente">por cliente</option>
+      <option value="faixa10">a cada 10 clientes</option>
     </select>
     <button class="cost-remove" type="button" aria-label="Remover custo" title="Remover custo">&times;</button>
   `;
   row.querySelector(".cost-name").value = cost.name || "";
   row.querySelector(".cost-value").value = Number(cost.value || 0).toFixed(2);
-  row.querySelector(".cost-type").value = ["fixo", "ano", "cliente"].includes(cost.type) ? cost.type : "fixo";
+  row.querySelector(".cost-type").value = ["fixo", "ano", "cliente", "faixa10"].includes(cost.type) ? cost.type : "fixo";
   row.querySelectorAll("input, select").forEach((el) =>
     el.addEventListener("input", () => {
       saveCosts();
@@ -92,31 +112,41 @@ function addCostRow(cost = { name: "", value: 0, type: "fixo" }) {
     saveCosts();
     calculate();
   });
-  costList.appendChild(row);
+  costLists[grupoDoCusto(cost)].appendChild(row);
   return row;
 }
 
 function readCosts() {
-  return [...costList.querySelectorAll(".cost-row")].map((row) => {
-    const value = Number.parseFloat(row.querySelector(".cost-value").value);
-    return {
-      name: row.querySelector(".cost-name").value.trim(),
-      value: Number.isFinite(value) && value >= 0 ? value : 0,
-      type: row.querySelector(".cost-type").value,
-    };
-  });
+  return Object.entries(costLists).flatMap(([grupo, lista]) =>
+    [...lista.querySelectorAll(".cost-row")].map((row) => {
+      const value = Number.parseFloat(row.querySelector(".cost-value").value);
+      return {
+        name: row.querySelector(".cost-name").value.trim(),
+        value: Number.isFinite(value) && value >= 0 ? value : 0,
+        type: row.querySelector(".cost-type").value,
+        grupo,
+      };
+    }),
+  );
 }
 
 function renderCosts(costs) {
-  costList.innerHTML = "";
+  Object.values(costLists).forEach((lista) => {
+    lista.innerHTML = "";
+  });
   costs.forEach((cost) => addCostRow(cost));
 }
 
-document.getElementById("addCost").addEventListener("click", () => {
-  addCostRow().querySelector(".cost-name").focus();
-  saveCosts();
-  calculate();
-});
+[
+  ["addCost", "atual"],
+  ["addCostFuturo", "futuro"],
+].forEach(([botao, grupo]) =>
+  document.getElementById(botao).addEventListener("click", () => {
+    addCostRow({ name: "", value: 0, type: "fixo", grupo }).querySelector(".cost-name").focus();
+    saveCosts();
+    calculate();
+  }),
+);
 
 const ids = Object.keys(defaults);
 const inputs = Object.fromEntries(
@@ -131,7 +161,6 @@ const output = {
   breakEven: document.getElementById("breakEven"),
   taxes: document.getElementById("taxes"),
   asaasTotal: document.getElementById("asaasTotal"),
-  partnerCommissionCost: document.getElementById("partnerCommissionCost"),
   totalCosts: document.getElementById("totalCosts"),
   marginPill: document.getElementById("marginPill"),
   statusPill: document.getElementById("statusPill"),
@@ -170,44 +199,57 @@ function calculate() {
   const asaasTotal = asaasPerClient * clients;
   const listedCosts = fixedCosts + otherPerClient * clients;
 
-  // comissão de parceiros: uma mensalidade por cliente indicado, só no mês da indicação
-  const channelClients = Math.min(
-    clients,
-    Math.floor(
-      Number.parseFloat(document.getElementById("partnerClients")?.value) || 0,
-    ),
-  );
-  const partnerCommissionTotal = price * channelClients;
-
-  const totalCosts = taxes + asaasTotal + listedCosts + partnerCommissionTotal;
+  const totalCosts = taxes + asaasTotal + listedCosts;
   const netProfit = revenue - totalCosts;
   const margin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
   const profitPerClient = clients > 0 ? netProfit / clients : 0;
   const costPerClient = clients > 0 ? totalCosts / clients : fixedCosts;
 
-  const contributionPerClient = price * (1 - taxRate) - asaasPerClient - otherPerClient;
-  const breakEvenClients =
-    contributionPerClient > 0
-      ? Math.ceil(fixedCosts / contributionPerClient)
-      : null;
+  // ponto de equilíbrio: menor número de clientes com lucro >= 0. Testado cliente a cliente
+  // porque alguns custos mudam com o número de clientes (ex.: Evolution a cada 10 clientes).
+  const lucroCom = (n) =>
+    price * n * (1 - taxRate) -
+    asaasPerClient * n -
+    costs.reduce((total, cost) => total + monthlyAmount(cost, n), 0);
+  let breakEvenClients = null;
+  for (let n = 0; n <= 5000; n += 1) {
+    if (lucroCom(n) >= 0) {
+      breakEvenClients = n;
+      break;
+    }
+  }
 
   output.revenue.textContent = currency.format(revenue);
   output.taxes.textContent = currency.format(taxes);
   output.asaasTotal.textContent = currency.format(asaasTotal);
+  // detalhamento separado: gastos atuais e gastos futuros, cada um com subtotal
   costBreakdown.innerHTML = "";
-  costs.forEach((cost) => {
-    const line = document.createElement("div");
-    line.className = "breakdown-row";
-    const label = document.createElement("span");
-    label.textContent = `${cost.name || "Custo sem nome"} (${costDetail(cost)})`;
-    const amount = document.createElement("strong");
-    amount.textContent = currency.format(monthlyAmount(cost, clients));
-    line.append(label, amount);
-    costBreakdown.appendChild(line);
+  [
+    ["atual", "Gastos atuais"],
+    ["futuro", "Gastos futuros"],
+  ].forEach(([grupo, titulo]) => {
+    const doGrupo = costs.filter((cost) => cost.grupo === grupo);
+    if (!doGrupo.length) return;
+    const subtotal = doGrupo.reduce((total, cost) => total + monthlyAmount(cost, clients), 0);
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "breakdown-row breakdown-group";
+    const nome = document.createElement("span");
+    nome.textContent = titulo;
+    const valor = document.createElement("strong");
+    valor.textContent = currency.format(subtotal);
+    cabecalho.append(nome, valor);
+    costBreakdown.appendChild(cabecalho);
+    doGrupo.forEach((cost) => {
+      const line = document.createElement("div");
+      line.className = "breakdown-row breakdown-sub";
+      const label = document.createElement("span");
+      label.textContent = `${cost.name || "Custo sem nome"} (${costDetail(cost)})`;
+      const amount = document.createElement("strong");
+      amount.textContent = currency.format(monthlyAmount(cost, clients));
+      line.append(label, amount);
+      costBreakdown.appendChild(line);
+    });
   });
-  output.partnerCommissionCost.textContent = currency.format(
-    partnerCommissionTotal,
-  );
   output.totalCosts.textContent = currency.format(totalCosts);
   output.netProfit.textContent = currency.format(netProfit);
   output.profitPerClient.textContent = currency.format(profitPerClient);
@@ -233,114 +275,7 @@ document.getElementById("resetButton").addEventListener("click", () => {
   renderCosts(defaultCosts);
   saveCosts();
   calculate();
-  if (typeof calculatePartnerships === "function") calculatePartnerships();
-});
-
-const partnerDefaults = {
-  partnerClients: 2,
-};
-const partnerInputs = Object.fromEntries(
-  Object.keys(partnerDefaults).map((id) => [id, document.getElementById(id)]),
-);
-const partnerOutputIds = [
-  "partnerNetProfit",
-  "partnerPaybackPill",
-  "partnerStatusPill",
-  "partnerCommissionTotal",
-  "partnerProfitPerClient",
-  "partnerYearPerClient",
-  "partnerCommissionPerClient",
-  "partnerRevenue",
-  "partnerCommissionCost2",
-  "partnerTaxes",
-  "partnerAsaasTotal",
-  "partnerTotalCosts",
-];
-const partnerOutput = Object.fromEntries(
-  partnerOutputIds.map((id) => [id, document.getElementById(id)]),
-);
-
-function partnerNumber(id) {
-  const value = Number.parseFloat(partnerInputs[id].value);
-  return Number.isFinite(value) && value >= 0 ? value : 0;
-}
-
-// Comissão única: o parceiro recebe uma mensalidade por cliente indicado, no mês da
-// indicação. Do 2º mês em diante o cliente rende a mensalidade menos impostos e Asaas.
-function calculatePartnerships() {
-  const price = getNumber("monthlyPrice");
-  const clients = Math.floor(partnerNumber("partnerClients"));
-  const taxRate = Math.min(getNumber("taxRate"), 100) / 100;
-  const asaas = getNumber("asaasCost");
-
-  const commissionPerClient = price;
-  const revenue = price * clients;
-  const commissionTotal = commissionPerClient * clients;
-  const taxes = revenue * taxRate;
-  const asaasTotal = asaas * clients;
-  const firstMonthCosts = commissionTotal + taxes + asaasTotal;
-
-  const monthlyPerClient = price * (1 - taxRate) - asaas; // a partir do 2º mês
-  const yearPerClient = monthlyPerClient * 12 - commissionPerClient;
-  const yearTotal = yearPerClient * clients;
-  // mês em que o acumulado do cliente cobre a comissão (o mês da indicação conta como o 1º)
-  const payback =
-    monthlyPerClient > 0 ? Math.max(1, Math.ceil(commissionPerClient / monthlyPerClient)) : null;
-
-  partnerOutput.partnerCommissionPerClient.textContent = currency.format(commissionPerClient);
-  partnerOutput.partnerRevenue.textContent = currency.format(revenue);
-  partnerOutput.partnerCommissionTotal.textContent = currency.format(commissionTotal);
-  partnerOutput.partnerCommissionCost2.textContent = currency.format(commissionTotal);
-  partnerOutput.partnerTaxes.textContent = currency.format(taxes);
-  partnerOutput.partnerAsaasTotal.textContent = currency.format(asaasTotal);
-  partnerOutput.partnerTotalCosts.textContent = currency.format(firstMonthCosts);
-  partnerOutput.partnerProfitPerClient.textContent = currency.format(monthlyPerClient);
-  partnerOutput.partnerYearPerClient.textContent = currency.format(yearPerClient);
-  partnerOutput.partnerNetProfit.textContent = currency.format(yearTotal);
-  partnerOutput.partnerPaybackPill.textContent =
-    payback === null
-      ? "Comissão não se paga"
-      : `Comissão se paga no ${payback}º mês`;
-  partnerOutput.partnerStatusPill.textContent =
-    yearTotal >= 0 ? "Canal positivo" : "Canal no prejuízo";
-  partnerOutput.partnerNetProfit.classList.toggle("positive", yearTotal >= 0);
-  partnerOutput.partnerNetProfit.classList.toggle("negative", yearTotal < 0);
-}
-
-Object.keys(partnerDefaults).forEach((id) =>
-  partnerInputs[id].addEventListener("input", () => {
-    calculatePartnerships();
-    calculate();
-  }),
-);
-document.getElementById("resetPartnerButton").addEventListener("click", () => {
-  Object.keys(partnerDefaults).forEach((id) => {
-    partnerInputs[id].value = partnerDefaults[id];
-  });
-  calculatePartnerships();
-  calculate();
-});
-
-["monthlyPrice", "taxRate", "asaasCost"].forEach((id) => {
-  inputs[id].addEventListener("input", calculatePartnerships);
-});
-
-document.querySelectorAll(".tab-button").forEach((button) => {
-  button.addEventListener("click", () => {
-    const target = button.dataset.tab;
-    document.querySelectorAll(".tab-button").forEach((item) => {
-      const active = item === button;
-      item.classList.toggle("active", active);
-      item.setAttribute("aria-selected", String(active));
-    });
-    document
-      .querySelectorAll(".tab-panel")
-      .forEach((panel) =>
-        panel.classList.toggle("active", panel.dataset.panel === target),
-      );
-  });
 });
 
 renderCosts(loadCosts());
-calculatePartnerships();
 calculate();

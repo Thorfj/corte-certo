@@ -291,7 +291,7 @@ document.getElementById("resetButton").addEventListener("click", () => {
 // número de clientes chega na meta (ex.: 50% com 480 clientes ativos). A subida é contínua de propósito: com faixas
 // fixas, ao trocar de faixa o seu ganho poderia cair; assim ele só cresce até a meta.
 // Mensalidade, impostos, Asaas, clientes atuais e custos vêm da aba Operação direta.
-const setupDefaults = { setupPrice: 200.0, setupsPerMonth: 10, partnerMaxPct: 50, partnerTarget: 480, setupMonths: 48 };
+const setupDefaults = { setupPrice: 200.0, setupsPerMonth: 10, partnerMaxPct: 50, partnerTarget: 480 };
 const setupInputs = Object.fromEntries(
   Object.keys(setupDefaults).map((id) => [id, document.getElementById(id)]),
 );
@@ -313,7 +313,6 @@ function calculateSetup() {
   const novosPorMes = Math.floor(setupNumber("setupsPerMonth"));
   const pctMax = Math.min(setupNumber("partnerMaxPct"), 100) / 100;
   const clientesMeta = Math.max(Math.floor(setupNumber("partnerTarget")), 1);
-  const meses = Math.min(Math.max(Math.floor(setupNumber("setupMonths")) || 1, 1), 120);
 
   // lucro recorrente com n clientes (sem setup)
   const lucroRecorrente = (n) =>
@@ -322,6 +321,12 @@ function calculateSetup() {
   const meta = Math.max(lucroRecorrente(clientesMeta), 1);
   const pctParceiro = (lucro) => (lucro <= 0 ? 0 : pctMax * Math.min(1, lucro / meta));
   const setupLiquido = Math.max(setupPrice * (1 - taxRate) - asaas, 0);
+
+  // meses até a meta = clientes que faltam ÷ configurações por mês (arredondado para cima)
+  const faltam = Math.max(clientesMeta - clientesHoje, 0);
+  const semRitmo = faltam > 0 && novosPorMes <= 0;
+  const mesesMeta = faltam === 0 ? 0 : semRitmo ? null : Math.ceil(faltam / novosPorMes);
+  const meses = Math.min(Math.max(mesesMeta ?? 12, 1), 600);
 
   const linhas = [];
   let mesPositivo = null;
@@ -345,13 +350,25 @@ function calculateSetup() {
   principal.textContent = currency.format(seuTotal);
   principal.classList.toggle("positive", seuTotal >= 0);
   principal.classList.toggle("negative", seuTotal < 0);
-  document.getElementById("setupMainLabel").textContent = `Seu ganho em ${meses} ${meses === 1 ? "mês" : "meses"}`;
+  document.getElementById("setupMainLabel").textContent = semRitmo
+    ? `Seu ganho em ${meses} meses (sem novos clientes)`
+    : `Seu ganho até bater a meta (${meses} ${meses === 1 ? "mês" : "meses"})`;
   document.getElementById("setupPositivePill").textContent = mesPositivo
     ? `Positivo a partir do ${mesPositivo}º mês`
     : "Não fica positivo no período";
-  document.getElementById("setupHalfPill").textContent = mesMeta
-    ? `${percent.format(pctMax * 100)}% do parceiro a partir do ${mesMeta}º mês`
-    : `Meta de ${clientesMeta} clientes fica fora do período`;
+  const anos = (n) => {
+    const a = Math.floor(n / 12);
+    const r = n % 12;
+    const partes = [];
+    if (a) partes.push(`${a} ${a === 1 ? "ano" : "anos"}`);
+    if (r) partes.push(`${r} ${r === 1 ? "mês" : "meses"}`);
+    return partes.join(" e ");
+  };
+  document.getElementById("setupHalfPill").textContent = semRitmo
+    ? "Sem configurações por mês, a meta não chega"
+    : mesesMeta === 0
+      ? "Meta de clientes já atingida"
+      : `Meta em ${mesesMeta} meses (${anos(mesesMeta)})`;
   document.getElementById("setupPartnerTotal").textContent = currency.format(soma("parceiro"));
   document.getElementById("setupPartnerSetup").textContent = currency.format(soma("parceiroSetup"));
   document.getElementById("setupEndProfit").textContent = currency.format(fim.lucro);

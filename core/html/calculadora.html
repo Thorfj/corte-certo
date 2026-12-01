@@ -11,7 +11,7 @@
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet" />
   <link href="/assets/css/global.css" rel="stylesheet">
-  <link href="../css/calculadora.css?v=20261130g" rel="stylesheet">
+  <link href="../css/calculadora.css?v=20261201a" rel="stylesheet">
   </link>
   </link>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -42,6 +42,7 @@
       <div aria-label="Tipos de projeção" class="tabs" role="tablist">
         <button aria-selected="true" class="tab-button active" data-tab="operacao" role="tab" type="button">Operação direta</button>
         <button aria-selected="false" class="tab-button" data-tab="setup" role="tab" type="button">Parceria comercial</button>
+        <button aria-selected="false" class="tab-button" data-tab="comercial" role="tab" type="button">Comercial</button>
       </div>
       <section class="tab-panel active" data-panel="operacao" id="tab-operacao">
         <div class="calculator-grid">
@@ -252,6 +253,148 @@
           </div>
         </section>
       </section>
+      <section class="tab-panel" data-panel="comercial" id="tab-comercial">
+        <div class="calculator-grid">
+          <section class="panel">
+            <div class="panel-title">
+              <div>
+                <h2>Comercial</h2>
+                <p>Projeção contratando um comercial pleno: salário fixo + comissão por cliente fechado.</p>
+              </div>
+              <span class="eyebrow">Entradas</span>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="comSalario">Salário fixo (CLT)</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">R$</span>
+                  <input id="comSalario" inputmode="decimal" min="0" step="100" type="number" value="4000.00" />
+                </div>
+                <small>Média de mercado para comercial pleno B2B: R$ 3,5 a 5 mil.</small>
+              </div>
+              <div class="field">
+                <label for="comEncargos">Encargos trabalhistas</label>
+                <div class="input-wrap">
+                  <input id="comEncargos" inputmode="decimal" min="0" step="1" type="number" value="35" />
+                  <span class="input-suffix">% do salário</span>
+                </div>
+                <small>Simples Nacional: FGTS, férias + 1/3, 13º e provisões (~35%).</small>
+              </div>
+              <div class="field">
+                <label for="comBeneficios">Benefícios</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">R$</span>
+                  <input id="comBeneficios" inputmode="decimal" min="0" step="50" type="number" value="700.00" />
+                  <span class="input-suffix">/mês</span>
+                </div>
+                <small>Vale-refeição e vale-transporte.</small>
+              </div>
+              <div class="field">
+                <label for="comVendas">Vendas por mês</label>
+                <div class="input-wrap">
+                  <input id="comVendas" inputmode="numeric" min="0" step="1" type="number" value="20" />
+                  <span class="input-suffix">clientes</span>
+                </div>
+                <small>Ritmo de um pleno já rodando (fechamentos/mês).</small>
+              </div>
+              <div class="field">
+                <label for="comRampa">Meses de rampa</label>
+                <div class="input-wrap">
+                  <input id="comRampa" inputmode="numeric" min="0" step="1" type="number" value="3" />
+                  <span class="input-suffix">meses</span>
+                </div>
+                <small>Período de aprendizado: começa com parte das vendas e sobe até o ritmo cheio.</small>
+              </div>
+              <div class="field">
+                <label for="comSetupPrice">Valor do setup</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">R$</span>
+                  <input id="comSetupPrice" inputmode="decimal" min="0" step="10" type="number" value="200.00" />
+                </div>
+                <small>Cobrado de cada cliente novo; fica com a empresa.</small>
+              </div>
+              <div class="field">
+                <label for="comPctSetup">Comissão sobre o setup</label>
+                <div class="input-wrap">
+                  <input id="comPctSetup" inputmode="decimal" min="0" step="1" type="number" value="10" />
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="comMensalidades">Comissão em mensalidades</label>
+                <div class="input-wrap">
+                  <input id="comMensalidades" inputmode="decimal" min="0" step="0.5" type="number" value="1" />
+                  <span class="input-suffix">mensalidade(s)</span>
+                </div>
+                <small>Por cliente fechado: 1 = a 1ª mensalidade inteira (R$ 67).</small>
+              </div>
+              <div class="field">
+                <label for="comMeta">Meta de clientes ativos</label>
+                <div class="input-wrap">
+                  <input id="comMeta" inputmode="numeric" min="0" step="1" type="number" value="480" />
+                  <span class="input-suffix">clientes</span>
+                </div>
+                <small>A projeção vai até bater essa meta.</small>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn-ghost btn-sm reset-button" id="resetComButton" type="button">Restaurar exemplo</button>
+              <p class="assumption">Mensalidade, impostos, Asaas, clientes atuais e custos vêm da aba Operação direta. Não considera cancelamentos de clientes.</p>
+            </div>
+          </section>
+          <section aria-live="polite" class="panel results-panel">
+            <div class="panel-title">
+              <div>
+                <h2>Resultado com comercial</h2>
+                <p>O que sobra depois de pagar o comercial.</p>
+              </div>
+              <span class="eyebrow" style="color:#e1b5ae">Saída</span>
+            </div>
+            <div class="main-result">
+              <span class="result-label" id="comMainLabel">Lucro total até bater a meta</span>
+              <strong id="comLucroTotal">R$ 0,00</strong>
+              <div class="result-meta">
+                <span class="pill" id="comMetaPill">Meta em — meses</span>
+                <span class="pill" id="comPositivoPill">Positivo a partir do mês —</span>
+              </div>
+            </div>
+            <div class="metrics">
+              <div class="metric">
+                <span>Custo total do comercial</span>
+                <strong id="comCustoTotal">R$ 0,00</strong>
+              </div>
+              <div class="metric">
+                <span>Custo por cliente fechado (CAC)</span>
+                <strong id="comCac">R$ 0,00</strong>
+              </div>
+              <div class="metric">
+                <span>Custo mensal fixo do comercial</span>
+                <strong id="comCustoFixo">R$ 0,00</strong>
+              </div>
+              <div class="metric">
+                <span>Ganho médio do comercial (com comissão)</span>
+                <strong id="comGanhoMedio">R$ 0,00</strong>
+              </div>
+            </div>
+          </section>
+        </div>
+        <section class="panel setup-tabela-panel">
+          <div class="panel-title">
+            <div>
+              <h2>Projeção mês a mês</h2>
+              <p id="comTabelaNota">Clientes atuais + vendas do comercial em cada mês.</p>
+            </div>
+          </div>
+          <div class="setup-tabela-scroll">
+            <table class="setup-tabela">
+              <thead>
+                <tr><th>Mês</th><th>Vendas</th><th>Clientes</th><th>Receita</th><th>Custos da operação</th><th>Comercial: fixo</th><th>Comercial: comissão</th><th>Lucro do mês</th><th>Acumulado</th></tr>
+              </thead>
+              <tbody id="comTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
       <div aria-hidden="true" class="stripe compact"></div>
     </div>
   </main>
@@ -279,7 +422,7 @@
       </div>
     </div>
   </footer>
-  <script src="../js/calculadora.js?v=20261130l"></script>
+  <script src="../js/calculadora.js?v=20261201a"></script>
 </body>
 
 </html>

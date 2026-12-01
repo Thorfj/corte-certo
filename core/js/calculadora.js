@@ -277,6 +277,7 @@ function calculate() {
   output.statusPill.textContent =
     netProfit >= 0 ? "Operação positiva" : "Operação no prejuízo";
   calculateSetup();
+  calculateComercial();
 }
 
 ids.forEach((id) => inputs[id].addEventListener("input", calculate));
@@ -416,6 +417,130 @@ document.getElementById("resetSetupButton").addEventListener("click", () => {
     setupInputs[id].value = id === "setupPrice" ? valor.toFixed(2) : valor;
   });
   calculateSetup();
+  calculateComercial();
+});
+
+// ---------- Comercial (aba "Comercial") ----------
+// Contratando um comercial pleno CLT: salário fixo + encargos + benefícios todo mês, mais comissão
+// por cliente fechado (% do setup + N mensalidades). Os primeiros meses são de rampa: as vendas
+// sobem em linha reta até o ritmo cheio. O setup de cada cliente novo fica com a empresa.
+// A projeção vai até a meta de clientes ativos. Mensalidade, impostos, Asaas, clientes atuais e
+// custos da operação vêm da aba Operação direta.
+const comDefaults = {
+  comSalario: 4000.0,
+  comEncargos: 35,
+  comBeneficios: 700.0,
+  comVendas: 20,
+  comRampa: 3,
+  comSetupPrice: 200.0,
+  comPctSetup: 10,
+  comMensalidades: 1,
+  comMeta: 480,
+};
+const comInputs = Object.fromEntries(Object.keys(comDefaults).map((id) => [id, document.getElementById(id)]));
+const comNumber = (id) => {
+  const value = Number.parseFloat(comInputs[id].value);
+  return Number.isFinite(value) && value >= 0 ? value : 0;
+};
+
+function calculateComercial() {
+  const price = getNumber("monthlyPrice");
+  const clientesHoje = Math.floor(getNumber("clients"));
+  const asaas = getNumber("asaasCost");
+  const taxRate = Math.min(getNumber("taxRate"), 100) / 100;
+  const costs = readCosts();
+  const fixo = comNumber("comSalario") * (1 + comNumber("comEncargos") / 100) + comNumber("comBeneficios");
+  const ritmo = Math.floor(comNumber("comVendas"));
+  const rampa = Math.floor(comNumber("comRampa"));
+  const setupPrice = comNumber("comSetupPrice");
+  const comissaoPorVenda = setupPrice * (comNumber("comPctSetup") / 100) + price * comNumber("comMensalidades");
+  const meta = Math.max(Math.floor(comNumber("comMeta")), 1);
+
+  // vendas no mês m: na rampa sobe em linha reta (ex.: 3 meses = 1/3, 2/3, cheio)
+  const vendasNoMes = (m) => (m <= rampa ? Math.round((ritmo * m) / (rampa + 1)) : ritmo);
+
+  const linhas = [];
+  let clientes = clientesHoje;
+  let acumulado = 0;
+  let mesPositivo = null;
+  let mesMeta = clientes >= meta ? 0 : null;
+  for (let m = 1; m <= 600 && mesMeta === null; m += 1) {
+    const vendas = vendasNoMes(m);
+    clientes += vendas;
+    const receita = price * clientes + setupPrice * vendas;
+    const operacao =
+      receita * taxRate + asaas * (clientes + vendas) + costs.reduce((t, c) => t + monthlyAmount(c, clientes), 0);
+    const comissao = comissaoPorVenda * vendas;
+    const lucro = receita - operacao - fixo - comissao;
+    acumulado += lucro;
+    if (mesPositivo === null && lucro > 0) mesPositivo = m;
+    if (clientes >= meta) mesMeta = m;
+    linhas.push({ m, vendas, clientes, receita, operacao, comissao, lucro, acumulado });
+    if (ritmo === 0 && m >= 12) break;
+  }
+
+  const meses = linhas.length;
+  const totalVendas = linhas.reduce((t, l) => t + l.vendas, 0);
+  const totalComissao = linhas.reduce((t, l) => t + l.comissao, 0);
+  const custoTotal = fixo * meses + totalComissao;
+  const anos = (n) => {
+    const a = Math.floor(n / 12);
+    const r = n % 12;
+    return [a ? `${a} ${a === 1 ? "ano" : "anos"}` : "", r ? `${r} ${r === 1 ? "mês" : "meses"}` : ""]
+      .filter(Boolean)
+      .join(" e ");
+  };
+
+  const lucroTotal = meses ? linhas[meses - 1].acumulado : 0;
+  const principal = document.getElementById("comLucroTotal");
+  principal.textContent = currency.format(lucroTotal);
+  principal.classList.toggle("positive", lucroTotal >= 0);
+  principal.classList.toggle("negative", lucroTotal < 0);
+  document.getElementById("comMainLabel").textContent =
+    mesMeta === null
+      ? `Lucro total em ${meses} meses (meta não chega)`
+      : `Lucro total até bater a meta (${meses} ${meses === 1 ? "mês" : "meses"})`;
+  document.getElementById("comMetaPill").textContent =
+    mesMeta === null
+      ? "Sem vendas por mês, a meta não chega"
+      : mesMeta === 0
+        ? "Meta de clientes já atingida"
+        : `Meta em ${mesMeta} meses (${anos(mesMeta)})`;
+  document.getElementById("comPositivoPill").textContent = mesPositivo
+    ? `Paga o comercial e lucra a partir do ${mesPositivo}º mês`
+    : "Não fica positivo no período";
+  document.getElementById("comCustoTotal").textContent = currency.format(custoTotal);
+  document.getElementById("comCac").textContent = totalVendas ? currency.format(custoTotal / totalVendas) : "—";
+  document.getElementById("comCustoFixo").textContent = currency.format(fixo);
+  document.getElementById("comGanhoMedio").textContent = meses
+    ? `${currency.format(comNumber("comSalario") + totalComissao / meses)}/mês`
+    : "—";
+  document.getElementById("comTabelaNota").textContent =
+    `${clientesHoje} clientes hoje + ${ritmo} vendas por mês (${rampa} ${rampa === 1 ? "mês" : "meses"} de rampa). ` +
+    `Comissão de ${currency.format(comissaoPorVenda)} por cliente fechado.`;
+  document.getElementById("comTableBody").innerHTML = linhas
+    .map(
+      (l) => `<tr class="${l.m === mesPositivo || l.m === mesMeta ? "marco" : ""}">
+        <td>${l.m}º</td>
+        <td>${l.vendas}</td>
+        <td>${l.clientes}</td>
+        <td>${currency.format(l.receita)}</td>
+        <td>${currency.format(l.operacao)}</td>
+        <td>${currency.format(fixo)}</td>
+        <td>${currency.format(l.comissao)}</td>
+        <td class="${l.lucro >= 0 ? "pos" : "neg"}">${currency.format(l.lucro)}</td>
+        <td class="${l.acumulado >= 0 ? "pos" : "neg"}">${currency.format(l.acumulado)}</td>
+      </tr>`,
+    )
+    .join("");
+}
+
+Object.values(comInputs).forEach((input) => input.addEventListener("input", calculateComercial));
+document.getElementById("resetComButton").addEventListener("click", () => {
+  Object.entries(comDefaults).forEach(([id, valor]) => {
+    comInputs[id].value = ["comSalario", "comBeneficios", "comSetupPrice"].includes(id) ? valor.toFixed(2) : valor;
+  });
+  calculateComercial();
 });
 
 // ---------- abas ----------

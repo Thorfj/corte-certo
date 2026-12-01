@@ -421,15 +421,13 @@ document.getElementById("resetSetupButton").addEventListener("click", () => {
 });
 
 // ---------- Comercial (aba "Comercial") ----------
-// Contratando um comercial pleno CLT: salário fixo + encargos + benefícios todo mês, mais comissão
+// Contratando um comercial pleno PJ (contra nota, sem encargos nem benefícios): fixo todo mês, mais comissão
 // por cliente fechado (% do setup + N mensalidades). Os primeiros meses são de rampa: as vendas
 // sobem em linha reta até o ritmo cheio. O setup de cada cliente novo fica com a empresa.
 // A projeção vai até a meta de clientes ativos. Mensalidade, impostos, Asaas, clientes atuais e
 // custos da operação vêm da aba Operação direta.
 const comDefaults = {
-  comSalario: 4000.0,
-  comEncargos: 35,
-  comBeneficios: 700.0,
+  comSalario: 5000.0,
   comVendas: 20,
   comRampa: 3,
   comSetupPrice: 200.0,
@@ -449,7 +447,7 @@ function calculateComercial() {
   const asaas = getNumber("asaasCost");
   const taxRate = Math.min(getNumber("taxRate"), 100) / 100;
   const costs = readCosts();
-  const fixo = comNumber("comSalario") * (1 + comNumber("comEncargos") / 100) + comNumber("comBeneficios");
+  const fixo = comNumber("comSalario");
   const ritmo = Math.floor(comNumber("comVendas"));
   const rampa = Math.floor(comNumber("comRampa"));
   const setupPrice = comNumber("comSetupPrice");
@@ -538,7 +536,7 @@ function calculateComercial() {
 Object.values(comInputs).forEach((input) => input.addEventListener("input", calculateComercial));
 document.getElementById("resetComButton").addEventListener("click", () => {
   Object.entries(comDefaults).forEach(([id, valor]) => {
-    comInputs[id].value = ["comSalario", "comBeneficios", "comSetupPrice"].includes(id) ? valor.toFixed(2) : valor;
+    comInputs[id].value = ["comSalario", "comSetupPrice"].includes(id) ? valor.toFixed(2) : valor;
   });
   calculateComercial();
 });

@@ -243,14 +243,14 @@
 
   function mostrarBannerCarencia(dias) {
     criarBanner(
-      `Seu teste grátis acabou. Você ainda tem ${dias} dia(s) de acesso ao CRM, mas o fluxo foi desativado até você assinar.`,
+      `Seu 1º mês incluso no setup terminou. Você ainda tem ${dias} dia(s) de acesso ao CRM, mas o fluxo foi desativado até você ativar a assinatura de R$ 67/mês.`,
       "aviso",
     );
   }
 
   function mostrarBannerTeste(dias) {
     criarBanner(
-      `Você está no teste grátis: ${dias} dia(s) restante(s).`,
+      `1º mês incluso no setup: faltam ${dias} dia(s). Ative a assinatura de R$ 67/mês para continuar sem interrupção (a 1ª cobrança só vence no fim do mês incluso).`,
       "info",
     );
   }

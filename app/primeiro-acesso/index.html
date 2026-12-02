@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Primeiro acesso — Barbozap</title>
+  <link rel="stylesheet" href="/app/css/global.css">
+  <link rel="stylesheet" href="/app/css/login.css">
+  <link rel="stylesheet" href="/app/css/responsivo.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app/js/supabase-config.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+  <div class="card login-card">
+    <div class="login-logo">
+      <div class="logo-icon">BZ</div>
+      <span>Barbozap</span>
+    </div>
+
+    <p class="login-texto" id="pa-aguarde">Validando o seu convite...</p>
+
+    <form id="pa-form" hidden>
+      <p class="login-texto"><strong id="pa-ola">Bem-vindo ao Barbozap!</strong><br>
+        Seu acesso está liberado. Crie uma senha para entrar no painel da sua barbearia.</p>
+      <div class="field">
+        <label for="pa-email">E-mail de acesso</label>
+        <input type="email" id="pa-email" readonly>
+      </div>
+      <div class="field">
+        <label for="senha">Crie sua senha</label>
+        <input type="password" id="senha" required minlength="6" autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
+      </div>
+      <div class="field">
+        <label for="senha-confirma">Repita a senha</label>
+        <input type="password" id="senha-confirma" required minlength="6" autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn btn-primary login-btn" id="pa-btn">Criar senha e entrar</button>
+      <p class="login-error" id="pa-error"></p>
+      <p class="login-ok" id="pa-ok"></p>
+    </form>
+
+    <div id="pa-invalido" hidden>
+      <p class="login-error" style="display:block">Esse link expirou ou já foi usado.</p>
+      <p class="login-texto">Se você já criou a sua senha, é só entrar. Se não, peça um link novo para a equipe Barbozap no WhatsApp.</p>
+      <a href="/app/" class="login-link">Entrar no Barbozap</a>
+      <a href="https://wa.me/554137952535?text=Ol%C3%A1!%20Meu%20link%20de%20primeiro%20acesso%20ao%20Barbozap%20expirou." class="login-link" target="_blank" rel="noopener">Pedir um link novo no WhatsApp</a>
+    </div>
+  </div>
+  <script src="/app/js/primeiro_acesso.js"></script>
+</body>
+</html>

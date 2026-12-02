@@ -128,28 +128,69 @@ function anexosOrdem(caminhos, links) {
     .join("")}</div>`;
 }
 
+// Liberar acesso: cria a conta do cliente e manda o e-mail para ele criar a senha
+function acessoOrdem(o) {
+  if (o.barbearia_id) {
+    return `<div class="os-acesso os-acesso-ok">
+      <span>✅ Acesso liberado em ${esc(formatarDataHora(o.liberado_em))} · barbearia #${esc(o.barbearia_id)}. O cliente recebeu o e-mail para criar a senha.</span>
+      <button type="button" class="btn os-acesso-btn" data-acao="reenviar" data-id="${esc(o.id)}">Reenviar e-mail</button>
+    </div>`;
+  }
+  if (o.status === "cancelado") return "";
+  return `<div class="os-acesso">
+    <span>Quando o setup estiver pronto, libere o acesso: a conta é criada com os dados abaixo, o 1º mês (30 dias) começa a contar e o cliente recebe um e-mail em <strong>${esc(o.email)}</strong> para criar a senha.</span>
+    <button type="button" class="btn btn-primary os-acesso-btn" data-acao="liberar" data-id="${esc(o.id)}">Liberar acesso</button>
+  </div>`;
+}
+
+async function liberarAcesso(btn) {
+  const id = Number(btn.dataset.id);
+  const acao = btn.dataset.acao;
+  const ordem = ordensCache.find((o) => o.id === id);
+  if (!ordem) return;
+  const pergunta =
+    acao === "liberar"
+      ? `Liberar o acesso de ${ordem.barbearia}?\n\nA conta é criada agora, os 30 dias inclusos começam a contar e o cliente recebe o e-mail em ${ordem.email} para criar a senha.`
+      : `Reenviar o e-mail de primeiro acesso para ${ordem.email}?`;
+  if (!confirm(pergunta)) return;
+
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = acao === "liberar" ? "Liberando..." : "Enviando...";
+  try {
+    const { data, error } = await supabaseCentral.functions.invoke("liberar-acesso", {
+      body: { pedido_id: id, acao },
+    });
+    let msg = data && data.error;
+    if (error) {
+      try {
+        msg = (await error.context.json()).error;
+      } catch {
+        msg = msg || error.message;
+      }
+    }
+    if (msg) throw new Error(msg);
+    if (acao === "liberar") {
+      alert(`Acesso liberado! ${ordem.email} vai receber o e-mail para criar a senha.`);
+      await carregarOrdens();
+    } else {
+      btn.textContent = "E-mail reenviado!";
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.disabled = false;
+      }, 2000);
+      return;
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Não foi possível: " + err.message);
+  }
+  btn.disabled = false;
+  btn.textContent = original;
+}
+
 async function renderizarOrdens() {
   const filtro = document.getElementById("ordensFiltro").value;
-  // link do formulário do setup, para mandar ao cliente
-  const LINK_FORM = "https://barbozap.com.br/cadastro-setup/";
-  const MENSAGEM_FORM =
-    "Oi! Pagamento do setup confirmado, obrigado 🙌\n\n" +
-    "Para eu configurar o Barbozap da sua barbearia, preencha este formulário (leva uns 5 minutos):\n" +
-    LINK_FORM +
-    "\n\nSe tiver a tabela de preços em foto, pode mandar por lá mesmo.";
-  async function copiarComAviso(btn, texto) {
-    const original = btn.textContent;
-    try {
-      await navigator.clipboard.writeText(texto);
-      btn.textContent = "Copiado!";
-    } catch {
-      btn.textContent = "Não deu para copiar";
-    }
-    setTimeout(() => (btn.textContent = original), 1500);
-  }
-  document.getElementById("osCopiarLink").addEventListener("click", (e) => copiarComAviso(e.currentTarget, LINK_FORM));
-  document.getElementById("osCopiarMensagem").addEventListener("click", (e) => copiarComAviso(e.currentTarget, MENSAGEM_FORM));
-
   const lista = document.getElementById("ordensLista");
   const info = document.getElementById("ordensInfo");
   const visiveis = ordensCache.filter((o) =>
@@ -191,6 +232,7 @@ async function renderizarOrdens() {
             </select>
           </div>
         </div>
+        ${acessoOrdem(o)}
 
         <div class="os-grupo">
           <p class="os-grupo-titulo">Barbearia</p>
@@ -262,6 +304,10 @@ function initOrdens() {
   document.getElementById("osCopiarMensagem").addEventListener("click", (e) => copiarComAviso(e.currentTarget, MENSAGEM_FORM));
 
   const lista = document.getElementById("ordensLista");
+  lista.addEventListener("click", (e) => {
+    const btn = e.target.closest(".os-acesso-btn");
+    if (btn) liberarAcesso(btn);
+  });
   lista.addEventListener("click", async (e) => {
     const btn = e.target.closest(".os-copiar");
     if (!btn) return;

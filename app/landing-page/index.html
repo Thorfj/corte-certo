@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/app/css/global.css">
   <link rel="stylesheet" href="/app/css/configuracoes.css">
-  <link rel="stylesheet" href="/app/css/landing-page.css">
+  <link rel="stylesheet" href="/app/css/landing-page.css?v=20261202">
   <link rel="stylesheet" href="/app/css/responsivo.css">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -64,6 +64,24 @@
               <input type="text" id="lpc-instagram" maxlength="60" placeholder="@suabarbearia">
             </div>
 
+            <div class="field lpc-banner">
+              <label for="lpc-banner-arquivo">Foto de capa (banner)</label>
+              <p class="field-hint">Aparece no topo da página, no lugar do círculo com a letra. Use uma foto da fachada, do salão ou o seu logo. Formato deitado fica melhor (ex.: 1600 x 900).</p>
+              <div class="lpc-banner-previa hidden" id="lpc-banner-previa">
+                <img id="lpc-banner-img" alt="Foto de capa da página">
+              </div>
+              <div class="lpc-banner-acoes">
+                <label class="btn" for="lpc-banner-arquivo"><i data-lucide="image-plus"></i> <span id="lpc-banner-btn-texto">Escolher foto</span></label>
+                <input type="file" id="lpc-banner-arquivo" accept="image/jpeg,image/png,image/webp" class="lpc-banner-input">
+                <button type="button" class="btn hidden" id="lpc-banner-remover"><i data-lucide="trash-2"></i> Remover foto</button>
+              </div>
+              <label class="lpc-banner-nome hidden" id="lpc-banner-nome-campo">
+                <input type="checkbox" id="lpc-banner-mostrar-nome" checked>
+                <span>Mostrar o nome da barbearia abaixo da foto</span>
+              </label>
+              <p class="field-hint" id="lpc-banner-status"></p>
+            </div>
+
             <div class="lpc-cores">
               <p class="lpc-cores-titulo">Cores da página</p>
               <p class="field-hint">Escolha o fundo e a cor de destaque (botão de agendar, preços e links). A cor das letras se ajusta sozinha para ficar legível.</p>
@@ -90,6 +108,7 @@
 
               <div class="lpc-previa" id="lpc-previa" aria-label="Prévia das cores">
                 <div class="lpc-previa-avatar" id="lpc-previa-avatar">BZ</div>
+                <img class="lpc-previa-banner hidden" id="lpc-previa-banner" alt="">
                 <p class="lpc-previa-nome" id="lpc-previa-nome">Sua barbearia</p>
                 <p class="lpc-previa-desc">Corte, barba e sobrancelha com hora marcada.</p>
                 <div class="lpc-previa-cartao">
@@ -152,7 +171,7 @@
     </main>
   </div>
   <script src="/assets/js/lp-cores.js"></script>
-  <script src="/app/js/landing-page.js"></script>
+  <script src="/app/js/landing-page.js?v=20261202"></script>
 </body>
 
 </html>

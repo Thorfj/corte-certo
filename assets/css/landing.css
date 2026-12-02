@@ -26,6 +26,24 @@
   text-align: center;
   padding: 16px 0 28px;
 }
+.lp-banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 20px;
+  margin: 0 0 22px;
+  background: var(--lp-borda, rgba(0, 0, 0, 0.06));
+}
+/* nome escondido visualmente (o logo já está na foto), mas ainda lido por leitores de tela */
+.lp-nome-escondido {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 .lp-avatar {
   width: 76px;
   height: 76px;

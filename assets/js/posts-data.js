@@ -12,6 +12,18 @@
 
 const BLOG_POSTS = [
   {
+    slug: "reajuste-preco-corte",
+    image: "/assets/img/blog/reajuste-preco-corte",
+    title: "Reajuste de preço: quando e como aumentar o corte sem perder cliente",
+    excerpt:
+      "O aluguel subiu, a pomada subiu, e o corte segue no mesmo preço. Veja como fazer a conta, escolher a hora e avisar o cliente sem drama.",
+    category: "gestao",
+    categoryLabel: "Gestão",
+    date: "02 dez 2026",
+    readTime: "3 min",
+    featured: false,
+  },
+  {
     slug: "mensagens-whatsapp-cliente-responde",
     image: "/assets/img/blog/mensagens-whatsapp-cliente-responde",
     title: "Mensagens de WhatsApp que o cliente responde: exemplos prontos pra barbearia",

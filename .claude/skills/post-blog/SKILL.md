@@ -34,7 +34,7 @@ evitando os temas que já existem em `assets/js/posts-data.js`, e espere a escol
 - Painel: Atendimentos, Agenda (de todos os profissionais), Contatos (histórico,
   NPS médio, status) e Relatórios (faturamento, atendimentos, clientes, NPS).
 - Plano único: R$67/mês, atendimentos e agenda ilimitados, funcionários
-  ilimitados. Teste de 14 dias grátis, sem cartão. CTA sempre para `/teste-gratis/`.
+  ilimitados. Setup de R$200 na contratação (a equipe configura tudo e conecta o WhatsApp; o 1º mês está incluso). Não existe mais teste grátis. CTA sempre "Saiba mais" para `/saiba-mais/`.
 
 ## 3. Tom e estilo
 

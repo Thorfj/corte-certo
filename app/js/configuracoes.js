@@ -1415,11 +1415,10 @@ async function carregarStatusTeste() {
     }
 
     if (status.fase === "configurando") {
-      const promo = window.promoBlackFriday ? await window.promoBlackFriday() : null;
-      diasTesteGratis = promo && promo.elegivel ? 30 : 14;
+      diasTesteGratis = 14;
       card.classList.add("trial-banner-info");
       card.innerHTML = `
-        <span>Configure suas informações, profissionais e serviços à vontade. Quando terminar, inicie seus ${diasTesteGratis} dias de teste grátis${diasTesteGratis === 30 ? " (Black Friday: inicie até 15/12)" : ""}.</span>
+        <span>Configure suas informações, profissionais e serviços à vontade. Quando terminar, inicie seus ${diasTesteGratis} dias de teste grátis.</span>
         <button type="button" class="btn btn-primary" id="concluir-config-btn">Concluir configuração e iniciar teste</button>
       `;
       document

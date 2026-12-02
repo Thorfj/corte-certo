@@ -973,3 +973,10 @@ main {
     margin-top: 22px;
   }
 }
+
+.pricing-setup {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}

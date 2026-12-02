@@ -32,6 +32,8 @@
 
   // já mostrado nesta sessão — não faz nada
   if (sessionStorage.getItem(STORAGE_KEY)) return;
+  // no formulário do setup o cliente já comprou: nada de pop-up atrapalhando
+  if (location.pathname.indexOf("/cadastro-setup") === 0) return;
 
   var armed = false;
   var shown = false;

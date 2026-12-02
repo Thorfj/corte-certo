@@ -1,0 +1,157 @@
+/* ============================================================
+   BARBOZAP — CADASTRO-SETUP.CSS
+   Formulário que a barbearia preenche depois de comprar o setup.
+   Reaproveita os campos do teste-gratis.css.
+   ============================================================ */
+.cs {
+  max-width: 720px;
+  padding-top: 48px;
+  padding-bottom: 96px;
+}
+.cs-topo {
+  margin-bottom: 28px;
+}
+.cs-topo h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 46px);
+  line-height: 1.1;
+  margin: 14px 0 12px;
+}
+.cs-topo h1 em {
+  color: var(--green);
+}
+.cs-topo .lead {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.cs-bloco {
+  margin-bottom: 18px;
+  padding: 28px 28px 10px;
+}
+.cs-bloco h2 {
+  font-size: 20px;
+  margin: 0 0 18px;
+}
+.cs-bloco-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--green);
+  margin: 0 0 4px;
+}
+.cs-ajuda {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: -8px 0 16px;
+}
+.cs .field textarea {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+  resize: vertical;
+  line-height: 1.5;
+}
+.cs .field textarea:focus {
+  outline: none;
+  border-color: var(--green);
+}
+.cs .field textarea::placeholder {
+  color: #b0a996;
+}
+.cs .field .invalido,
+.cs .field input.invalido {
+  border-color: var(--brick);
+}
+.cs-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: 18px;
+}
+.cs-pergunta {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+}
+.cs-opcao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.cs-opcao input {
+  accent-color: var(--green);
+}
+.cs-arquivo {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px dashed var(--green);
+  border-radius: 10px;
+  color: var(--green);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  background: #fff;
+}
+.cs-arquivo input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.cs-lista-arquivos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cs-lista-arquivos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.cs-lista-arquivos button {
+  border: none;
+  background: none;
+  color: var(--brick);
+  font-size: 13px;
+  cursor: pointer;
+  flex: none;
+}
+.cs-final {
+  margin-top: 8px;
+}
+.cs-sucesso {
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .cs {
+    padding-top: 28px;
+  }
+  .cs-bloco {
+    padding: 22px 18px 6px;
+  }
+}
+/* .field e .tg-form-card têm display próprio: garante que [hidden] esconda */
+.cs [hidden] {
+  display: none !important;
+}

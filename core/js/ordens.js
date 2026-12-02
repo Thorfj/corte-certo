@@ -130,6 +130,26 @@ function anexosOrdem(caminhos, links) {
 
 async function renderizarOrdens() {
   const filtro = document.getElementById("ordensFiltro").value;
+  // link do formulário do setup, para mandar ao cliente
+  const LINK_FORM = "https://barbozap.com.br/cadastro-setup/";
+  const MENSAGEM_FORM =
+    "Oi! Pagamento do setup confirmado, obrigado 🙌\n\n" +
+    "Para eu configurar o Barbozap da sua barbearia, preencha este formulário (leva uns 5 minutos):\n" +
+    LINK_FORM +
+    "\n\nSe tiver a tabela de preços em foto, pode mandar por lá mesmo.";
+  async function copiarComAviso(btn, texto) {
+    const original = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(texto);
+      btn.textContent = "Copiado!";
+    } catch {
+      btn.textContent = "Não deu para copiar";
+    }
+    setTimeout(() => (btn.textContent = original), 1500);
+  }
+  document.getElementById("osCopiarLink").addEventListener("click", (e) => copiarComAviso(e.currentTarget, LINK_FORM));
+  document.getElementById("osCopiarMensagem").addEventListener("click", (e) => copiarComAviso(e.currentTarget, MENSAGEM_FORM));
+
   const lista = document.getElementById("ordensLista");
   const info = document.getElementById("ordensInfo");
   const visiveis = ordensCache.filter((o) =>
@@ -221,6 +241,26 @@ async function renderizarOrdens() {
 function initOrdens() {
   document.getElementById("ordensAtualizar").addEventListener("click", () => carregarOrdens().catch(console.error));
   document.getElementById("ordensFiltro").addEventListener("change", () => renderizarOrdens().catch(console.error));
+  // link do formulário do setup, para mandar ao cliente
+  const LINK_FORM = "https://barbozap.com.br/cadastro-setup/";
+  const MENSAGEM_FORM =
+    "Oi! Pagamento do setup confirmado, obrigado 🙌\n\n" +
+    "Para eu configurar o Barbozap da sua barbearia, preencha este formulário (leva uns 5 minutos):\n" +
+    LINK_FORM +
+    "\n\nSe tiver a tabela de preços em foto, pode mandar por lá mesmo.";
+  async function copiarComAviso(btn, texto) {
+    const original = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(texto);
+      btn.textContent = "Copiado!";
+    } catch {
+      btn.textContent = "Não deu para copiar";
+    }
+    setTimeout(() => (btn.textContent = original), 1500);
+  }
+  document.getElementById("osCopiarLink").addEventListener("click", (e) => copiarComAviso(e.currentTarget, LINK_FORM));
+  document.getElementById("osCopiarMensagem").addEventListener("click", (e) => copiarComAviso(e.currentTarget, MENSAGEM_FORM));
+
   const lista = document.getElementById("ordensLista");
   lista.addEventListener("click", async (e) => {
     const btn = e.target.closest(".os-copiar");

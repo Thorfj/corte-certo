@@ -8,7 +8,7 @@
   <title>Ordens de serviço — Barbozap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/central.css?v=20261202b">
+  <link rel="stylesheet" href="../css/central.css?v=20261202c">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -28,6 +28,19 @@
       <a class="btn" href="index.html">← Início do Core</a>
     </div>
 
+    <section class="os-link-cliente" aria-label="Link do formulário para o cliente">
+      <div class="os-link-texto">
+        <strong>Link do formulário para mandar ao cliente</strong>
+        <span class="text-secondary">Envie depois que ele pagar o setup no Asaas. As respostas chegam aqui como uma nova ordem.</span>
+        <code id="osLinkUrl">https://barbozap.com.br/cadastro-setup/</code>
+      </div>
+      <div class="os-link-acoes">
+        <button type="button" class="btn btn-primary" id="osCopiarLink">Copiar link</button>
+        <button type="button" class="btn" id="osCopiarMensagem">Copiar mensagem pronta</button>
+        <a class="btn" href="/cadastro-setup/" target="_blank" rel="noopener">Abrir formulário</a>
+      </div>
+    </section>
+
     <div class="report-head resp-topo">
       <p class="text-secondary" id="ordensInfo">Carregando ordens...</p>
       <div class="os-filtros">
@@ -40,7 +53,7 @@
         <button type="button" class="btn" id="ordensAtualizar">Atualizar</button>
       </div>
     </div>
-    <p class="text-secondary os-dica">Cada ordem é um cadastro enviado pelo formulário do setup (<a href="/cadastro-setup/" target="_blank" rel="noopener">barbozap.com.br/cadastro-setup</a>). Use os botões "copiar" para passar os dados para o CRM e mude o status conforme avança. Toda ordem nova também chega no seu WhatsApp.</p>
+    <p class="text-secondary os-dica">Cada ordem é um cadastro enviado pelo formulário do setup. Use os botões "copiar" para passar os dados para o CRM e mude o status conforme avança. Toda ordem nova também chega no seu WhatsApp.</p>
     <div id="ordensLista"></div>
   </main>
 
@@ -53,7 +66,7 @@
     </div>
   </div>
 
-  <script src="../js/ordens.js?v=20261202"></script>
+  <script src="../js/ordens.js?v=20261202c"></script>
 </body>
 
 </html>

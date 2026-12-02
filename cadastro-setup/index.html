@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro do setup — Barbozap</title>
+  <!-- Página só para quem comprou o setup: não aparece no Google -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/global.css?v=20261202">
+  <link rel="stylesheet" href="/assets/css/teste-gratis.css">
+  <link rel="stylesheet" href="/assets/css/cadastro-setup.css?v=20261202">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+
+<body>
+  <header>
+    <div id="site-header"></div>
+  </header>
+
+  <main class="cs wrap">
+    <div class="cs-topo">
+      <span class="eyebrow">Cadastro do setup</span>
+      <h1>Conte tudo sobre a sua <em>barbearia</em>.</h1>
+      <p class="lead">Com essas informações a nossa equipe configura o Barbozap pra você: serviços, equipe, horários, página da barbearia e o WhatsApp. Leva uns 10 minutos. Quando estiver tudo pronto, a gente te chama no WhatsApp com o seu acesso.</p>
+    </div>
+
+    <form class="cs-form" id="csForm" novalidate>
+      <!-- 1. Barbearia -->
+      <section class="tg-form-card cs-bloco">
+        <p class="cs-bloco-num">1</p>
+        <h2>A barbearia</h2>
+        <div class="field">
+          <label for="barbearia">Nome da barbearia *</label>
+          <input type="text" id="barbearia" maxlength="120" placeholder="Barbearia do Zé" required>
+        </div>
+        <div class="field">
+          <label for="cnpj">CNPJ (ou CPF, se não tiver CNPJ)</label>
+          <input type="text" id="cnpj" maxlength="20" inputmode="numeric" placeholder="00.000.000/0000-00">
+          <span class="field-hint">Usado para emitir as cobranças da mensalidade.</span>
+        </div>
+        <div class="field">
+          <label for="endereco">Endereço completo *</label>
+          <input type="text" id="endereco" maxlength="250" placeholder="Rua, número, bairro, cidade" required>
+        </div>
+        <div class="field">
+          <label for="instagram">Instagram da barbearia</label>
+          <input type="text" id="instagram" maxlength="60" placeholder="@suabarbearia">
+        </div>
+        <div class="field">
+          <label for="horario">Dias e horários de funcionamento *</label>
+          <textarea id="horario" rows="3" maxlength="600" placeholder="Ex.: Seg a sex das 9h às 19h, sábado das 8h às 14h. Fechado domingo. Almoço das 12h às 13h." required></textarea>
+        </div>
+      </section>
+
+      <!-- 2. Responsável -->
+      <section class="tg-form-card cs-bloco">
+        <p class="cs-bloco-num">2</p>
+        <h2>Você (responsável)</h2>
+        <div class="field">
+          <label for="responsavel">Seu nome *</label>
+          <input type="text" id="responsavel" maxlength="120" placeholder="Zé Carlos" required>
+        </div>
+        <div class="field">
+          <label for="whatsapp">Seu WhatsApp (com DDD) *</label>
+          <input type="tel" id="whatsapp" maxlength="20" inputmode="numeric" placeholder="(41) 99999-0000" required>
+          <span class="field-hint">É por aqui que a gente fala com você e manda o seu acesso.</span>
+        </div>
+        <div class="field">
+          <label for="email">E-mail (de preferência um Gmail) *</label>
+          <input type="email" id="email" maxlength="160" placeholder="suabarbearia@gmail.com" required autocomplete="email">
+          <span class="field-hint">Vai ser o seu login no painel. Sendo Gmail, a gente já liga a agenda do Google Agenda com ele.</span>
+        </div>
+        <div class="field cs-gmail" id="csGmail" hidden>
+          <label for="gmail">Um Gmail para o Google Agenda *</label>
+          <input type="email" id="gmail" maxlength="160" placeholder="suabarbearia@gmail.com" autocomplete="off">
+          <span class="field-hint">O seu e-mail não é Gmail. Para os agendamentos aparecerem no Google Agenda, precisamos de uma conta Gmail (pode ser uma nova, só da barbearia).</span>
+        </div>
+      </section>
+
+      <!-- 3. WhatsApp do bot -->
+      <section class="tg-form-card cs-bloco">
+        <p class="cs-bloco-num">3</p>
+        <h2>WhatsApp da barbearia</h2>
+        <div class="field">
+          <label for="whatsappBarbearia">Número que vai atender os clientes *</label>
+          <input type="tel" id="whatsappBarbearia" maxlength="20" inputmode="numeric" placeholder="(41) 99999-0000" required>
+          <span class="field-hint">É o número que recebe e responde as mensagens dos clientes. Pode ser o mesmo do seu, mas o ideal é um WhatsApp Business só da barbearia. Para conectar, vamos combinar com você um momento rápido para ler um QR Code com esse celular.</span>
+        </div>
+      </section>
+
+      <!-- 4. Equipe -->
+      <section class="tg-form-card cs-bloco">
+        <p class="cs-bloco-num">4</p>
+        <h2>Equipe</h2>
+        <div class="field">
+          <label for="funcionarios">Quantas pessoas atendem clientes (contando você, se atender)? *</label>
+          <input type="number" id="funcionarios" min="1" max="200" step="1" inputmode="numeric" value="1" required>
+        </div>
+        <div class="cs-opcoes" role="radiogroup" aria-label="Você também atende clientes?">
+          <p class="cs-pergunta">Você também atende clientes (corta, faz barba)? *</p>
+          <label class="cs-opcao"><input type="radio" name="donoAtende" value="sim" checked> Sim</label>
+          <label class="cs-opcao"><input type="radio" name="donoAtende" value="nao"> Não, só administro</label>
+        </div>
+        <div class="field">
+          <label for="equipe">Nome de quem atende</label>
+          <textarea id="equipe" rows="3" maxlength="1500" placeholder="Ex.: Zé (eu), Rafael, Bruno"></textarea>
+          <span class="field-hint">Se tiver profissional que só faz alguns serviços, conte aqui também.</span>
+        </div>
+      </section>
+
+      <!-- 5. Serviços -->
+      <section class="tg-form-card cs-bloco">
+        <p class="cs-bloco-num">5</p>
+        <h2>Serviços e preços</h2>
+        <p class="cs-ajuda">Escreva os serviços <strong>ou</strong> mande uma foto da sua tabela de preços (pode ser as duas coisas).</p>
+        <div class="field">
+          <label for="servicos">Serviços, preços e quanto tempo leva cada um</label>
+          <textarea id="servicos" rows="6" maxlength="4000" placeholder="Ex.:&#10;Corte: R$ 45, 40 min&#10;Barba: R$ 35, 30 min&#10;Corte + barba: R$ 70, 1h&#10;Sobrancelha: R$ 15, 10 min"></textarea>
+        </div>
+        <div class="field">
+          <label>Foto da tabela de preços</label>
+          <label class="cs-arquivo" for="fotosServicos">
+            <input type="file" id="fotosServicos" accept="image/*,application/pdf" multiple>
+            <span>Escolher foto(s)</span>
+          </label>
+          <ul class="cs-lista-arquivos" id="listaServicos"></ul>
+          <span class="field-hint">Até 10 arquivos (foto ou PDF), 10 MB cada.</span>
+        </div>
+      </section>
+
+      <!-- 6. Página -->
+      <section class="tg-form-card cs-bloco">
+        <p class="cs-bloco-num">6</p>
+        <h2>Sua página na internet</h2>
+        <p class="cs-ajuda">A gente monta uma página da barbearia (barbozap.com.br/b/sua-barbearia) onde o cliente agenda sozinho. Se quiser, mande o logo e/ou uma foto da fachada ou do salão para a capa.</p>
+        <div class="field">
+          <label>Logo e fotos da barbearia (opcional)</label>
+          <label class="cs-arquivo" for="fotosMarca">
+            <input type="file" id="fotosMarca" accept="image/*" multiple>
+            <span>Escolher foto(s)</span>
+          </label>
+          <ul class="cs-lista-arquivos" id="listaMarca"></ul>
+          <span class="field-hint">Até 5 fotos, 10 MB cada.</span>
+        </div>
+        <div class="field">
+          <label for="observacoes">Algo mais que a gente precisa saber?</label>
+          <textarea id="observacoes" rows="3" maxlength="2000" placeholder="Ex.: não atendemos sem horário marcado; quero que o bot avise sobre estacionamento; etc."></textarea>
+        </div>
+      </section>
+
+      <div class="cs-final">
+        <label class="tg-checkbox">
+          <input type="checkbox" id="termos" required>
+          <span>Concordo com os <a href="/termos-de-uso/" target="_blank">Termos de Uso</a> e a <a href="/privacidade/" target="_blank">Política de Privacidade</a>.</span>
+        </label>
+        <div class="tg-error" id="csErro" hidden></div>
+        <button type="submit" class="btn-primary tg-submit" id="csEnviar">Enviar cadastro</button>
+        <p class="tg-form-note" id="csProgresso"></p>
+      </div>
+    </form>
+
+    <div class="tg-form-card tg-success cs-sucesso" id="csSucesso" hidden>
+      <div class="tg-success-icon">✓</div>
+      <h3>Cadastro recebido!</h3>
+      <p>A nossa equipe já vai começar a configurar o seu Barbozap. Se faltar alguma informação, chamamos você no WhatsApp. Quando estiver tudo pronto, você recebe o seu acesso por lá.</p>
+    </div>
+  </main>
+
+  <footer id="contato">
+    <div id="site-footer"></div>
+  </footer>
+
+  <script src="/assets/js/global.js?v=20261202"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/js/cadastro-setup.js?v=20261202"></script>
+</body>
+
+</html>

@@ -118,3 +118,8 @@ create policy "pedidos-setup: equipe lê" on storage.objects
     bucket_id = 'pedidos-setup'
     and exists (select 1 from public.equipe_interna e where e.auth_user_id = (select auth.uid()))
   );
+
+-- aviso no WhatsApp (workflow n8n "Barbozap - Aviso de ordem de serviço (setup)"):
+-- marca quando a ordem já foi avisada
+alter table public.pedidos_setup add column if not exists avisado_em timestamptz;
+create index if not exists pedidos_setup_sem_aviso on public.pedidos_setup (criado_em) where avisado_em is null;

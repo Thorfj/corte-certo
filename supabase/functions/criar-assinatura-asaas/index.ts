@@ -18,6 +18,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const VALOR_PLANO = 67.0;
 const CICLO_PLANO = "MONTHLY";
 const DESCRICAO_PLANO = "Barbozap — plano mensal";
+const DIAS_INCLUSOS = 30; // 1º mês incluso no setup (igual a public.dias_teste_gratis)
 
 // CORS — sem isso, o navegador bloqueia a chamada no preflight (OPTIONS)
 // antes mesmo do POST acontecer.
@@ -136,7 +137,7 @@ Deno.serve(async (req: Request) => {
     const { data: barbearia, error: barbeariaError } = await supabase
       .from("barbearias")
       .select(
-        "id, empresa, email, whatsapp_barbearia, cnpj, asaas_customer_id, asaas_subscription_id",
+        "id, empresa, email, whatsapp_barbearia, cnpj, asaas_customer_id, asaas_subscription_id, trial_iniciado_em, cliente",
       )
       .eq("id", barbeariaId)
       .single();
@@ -178,8 +179,15 @@ Deno.serve(async (req: Request) => {
     }
 
     // 2) Cria a assinatura, sempre com externalReference = id da barbearia
+    //    1º vencimento: amanhã, ou o fim do 1º mês incluso no setup (30 dias
+    //    a partir da liberação do acesso), o que for mais tarde
     const primeiroVencimento = new Date();
     primeiroVencimento.setDate(primeiroVencimento.getDate() + 1);
+    if (barbearia.trial_iniciado_em && !barbearia.cliente) {
+      const fimMesIncluso = new Date(barbearia.trial_iniciado_em);
+      fimMesIncluso.setDate(fimMesIncluso.getDate() + DIAS_INCLUSOS);
+      if (fimMesIncluso > primeiroVencimento) primeiroVencimento.setTime(fimMesIncluso.getTime());
+    }
     const dataVencimentoISO = primeiroVencimento.toISOString().slice(0, 10);
 
     const subscription = await chamarAsaas(ASAAS_API_URL, ASAAS_API_KEY, "/subscriptions", {

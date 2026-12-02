@@ -1398,8 +1398,8 @@ document
     }
   });
 
-// ---------------- Status do teste grátis ----------------
-let diasTesteGratis = 14;
+// ---------------- Status do 1º mês incluso ----------------
+let diasTesteGratis = 30;
 async function carregarStatusTeste() {
   const card = document.getElementById("trial-status-card");
   try {
@@ -1415,11 +1415,10 @@ async function carregarStatusTeste() {
     }
 
     if (status.fase === "configurando") {
-      diasTesteGratis = 14;
       card.classList.add("trial-banner-info");
       card.innerHTML = `
-        <span>Configure suas informações, profissionais e serviços à vontade. Quando terminar, inicie seus ${diasTesteGratis} dias de teste grátis.</span>
-        <button type="button" class="btn btn-primary" id="concluir-config-btn">Concluir configuração e iniciar teste</button>
+        <span>Configure suas informações, profissionais e serviços à vontade. Quando terminar, inicie seus ${diasTesteGratis} dias de acesso.</span>
+        <button type="button" class="btn btn-primary" id="concluir-config-btn">Concluir configuração e iniciar</button>
       `;
       document
         .getElementById("concluir-config-btn")
@@ -1429,13 +1428,13 @@ async function carregarStatusTeste() {
 
     if (status.fase === "teste_ativo") {
       card.classList.add("trial-banner-info");
-      card.innerHTML = `<span>Você está no teste grátis: ${status.dias_restantes} dia(s) restante(s).</span>`;
+      card.innerHTML = `<span>1º mês incluso no setup: faltam ${status.dias_restantes} dia(s). Depois, o plano é R$ 67/mês.</span>`;
       return;
     }
 
     if (status.fase === "grace") {
       card.classList.add("trial-banner-aviso");
-      card.innerHTML = `<span>Seu teste grátis acabou. Você ainda tem ${status.dias_restantes} dia(s) de acesso ao CRM, mas o fluxo foi desativado até você assinar.</span>`;
+      card.innerHTML = `<span>Seu 1º mês incluso terminou. Você ainda tem ${status.dias_restantes} dia(s) de acesso ao CRM, mas o fluxo foi desativado até você assinar.</span>`;
       return;
     }
 
@@ -1450,8 +1449,8 @@ async function carregarStatusTeste() {
 
 async function concluirConfiguracaoTeste() {
   const confirmado = await confirmarAcao(
-    `A partir de agora você tem ${diasTesteGratis} dias de teste grátis. Essa ação não pode ser desfeita. Deseja continuar?`,
-    "Iniciar teste grátis",
+    `A partir de agora contam os seus ${diasTesteGratis} dias de acesso. Essa ação não pode ser desfeita. Deseja continuar?`,
+    "Iniciar",
     "primary",
   );
   if (!confirmado) return;

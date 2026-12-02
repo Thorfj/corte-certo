@@ -347,6 +347,17 @@ function renderizar(p) {
 
   document.getElementById("lp-avatar").textContent = iniciais(p.empresa);
   document.getElementById("lp-nome").textContent = p.empresa;
+  // foto de capa no lugar do círculo com a letra; o nome pode ficar escondido
+  // (ex.: o logo já está na foto), mas continua no título da aba
+  const temBanner = typeof p.banner_url === "string" && p.banner_url.startsWith("https://");
+  const bannerEl = document.getElementById("lp-banner");
+  bannerEl.classList.toggle("hidden", !temBanner);
+  if (temBanner) {
+    bannerEl.src = p.banner_url;
+    bannerEl.alt = p.empresa;
+  }
+  document.getElementById("lp-avatar").classList.toggle("hidden", temBanner);
+  document.getElementById("lp-nome").classList.toggle("lp-nome-escondido", temBanner && p.banner_mostrar_nome === false);
   const desc = document.getElementById("lp-descricao");
   desc.textContent = p.descricao || "";
   desc.classList.toggle("hidden", !p.descricao);

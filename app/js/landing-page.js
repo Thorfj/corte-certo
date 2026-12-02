@@ -244,12 +244,113 @@ document.getElementById("lpc-cores-padrao").addEventListener("click", () => {
 });
 atualizarCores();
 
+// ---------------- Foto de capa (banner) ----------------
+// A foto escolhida é reduzida no navegador (até 1600px de largura, JPEG) e só sobe
+// para o Storage ao salvar. Fica em landing-banners/<id da barbearia>/.
+const BANNER_BUCKET = "landing-banners";
+const BANNER_LARGURA_MAX = 1600;
+// url = o que está na tela; atual = o que está salvo no banco; arquivo = foto nova ainda não enviada
+const banner = { url: null, atual: null, arquivo: null };
+
+function mostrarBanner() {
+  const tem = !!banner.url;
+  document.getElementById("lpc-banner-previa").classList.toggle("hidden", !tem);
+  document.getElementById("lpc-banner-remover").classList.toggle("hidden", !tem);
+  document.getElementById("lpc-banner-nome-campo").classList.toggle("hidden", !tem);
+  document.getElementById("lpc-banner-btn-texto").textContent = tem ? "Trocar foto" : "Escolher foto";
+  if (tem) document.getElementById("lpc-banner-img").src = banner.url;
+
+  // prévia de cores: banner no lugar do círculo com a letra
+  const previaBanner = document.getElementById("lpc-previa-banner");
+  previaBanner.classList.toggle("hidden", !tem);
+  if (tem) previaBanner.src = banner.url;
+  document.getElementById("lpc-previa-avatar").classList.toggle("hidden", tem);
+  const mostrarNome = !tem || document.getElementById("lpc-banner-mostrar-nome").checked;
+  document.getElementById("lpc-previa-nome").classList.toggle("hidden", !mostrarNome);
+}
+
+function reduzirFoto(arquivo) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(arquivo);
+    img.onload = () => {
+      const escala = Math.min(1, BANNER_LARGURA_MAX / img.naturalWidth);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.naturalWidth * escala);
+      canvas.height = Math.round(img.naturalHeight * escala);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("falha ao converter"))), "image/jpeg", 0.85);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("imagem inválida"));
+    };
+    img.src = url;
+  });
+}
+
+function caminhoDoBanner(url) {
+  const marca = `/object/public/${BANNER_BUCKET}/`;
+  const i = String(url || "").indexOf(marca);
+  return i >= 0 ? decodeURIComponent(url.slice(i + marca.length)) : null;
+}
+
+document.getElementById("lpc-banner-arquivo").addEventListener("change", async (e) => {
+  const arquivo = e.target.files && e.target.files[0];
+  e.target.value = "";
+  const status = document.getElementById("lpc-banner-status");
+  status.textContent = "";
+  if (!arquivo) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(arquivo.type)) {
+    status.textContent = "Use uma foto JPG, PNG ou WebP.";
+    return;
+  }
+  if (arquivo.size > 15 * 1024 * 1024) {
+    status.textContent = "Foto muito grande (máx. 15 MB).";
+    return;
+  }
+  try {
+    banner.arquivo = await reduzirFoto(arquivo);
+    if (banner.url && banner.url.startsWith("blob:")) URL.revokeObjectURL(banner.url);
+    banner.url = URL.createObjectURL(banner.arquivo);
+    status.textContent = "Foto escolhida. Clique em Salvar para publicar.";
+    mostrarBanner();
+  } catch (err) {
+    console.error(err);
+    status.textContent = "Não foi possível ler essa foto. Tente outra.";
+  }
+});
+
+document.getElementById("lpc-banner-remover").addEventListener("click", () => {
+  if (banner.url && banner.url.startsWith("blob:")) URL.revokeObjectURL(banner.url);
+  banner.url = null;
+  banner.arquivo = null;
+  document.getElementById("lpc-banner-status").textContent = banner.atual
+    ? "Foto removida. Clique em Salvar para confirmar."
+    : "";
+  mostrarBanner();
+});
+document.getElementById("lpc-banner-mostrar-nome").addEventListener("change", mostrarBanner);
+
+// envia a foto nova (se houver) e devolve a URL pública que vai para o banco
+async function prepararBanner() {
+  if (!banner.url) return null;
+  if (!banner.arquivo) return banner.atual;
+  const caminho = `${barbearia.id}/banner-${Date.now()}.jpg`;
+  const { error } = await supabaseClient.storage
+    .from(BANNER_BUCKET)
+    .upload(caminho, banner.arquivo, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
+  if (error) throw error;
+  return supabaseClient.storage.from(BANNER_BUCKET).getPublicUrl(caminho).data.publicUrl;
+}
+
 // ---------------- Carregar / salvar ----------------
 async function carregar() {
   const barbeariaId = await obterBarbeariaId();
   const { data, error } = await supabaseClient
     .from("barbearias")
-    .select("id, empresa, slug, landing_publicada, landing_descricao, endereco, instagram, whatsapp_barbearia, status_fluxo, landing_cor_fundo, landing_cor_destaque")
+    .select("id, empresa, slug, landing_publicada, landing_descricao, endereco, instagram, whatsapp_barbearia, status_fluxo, landing_cor_fundo, landing_cor_destaque, landing_banner_url, landing_banner_mostrar_nome")
     .eq("id", barbeariaId)
     .single();
   if (error) throw error;
@@ -269,6 +370,12 @@ async function carregar() {
   document.getElementById("lpc-previa-nome").textContent = data.empresa || "Sua barbearia";
   document.getElementById("lpc-previa-avatar").textContent = iniciaisPrevia(data.empresa);
   atualizarCores();
+
+  banner.url = data.landing_banner_url || null;
+  banner.atual = banner.url;
+  banner.arquivo = null;
+  document.getElementById("lpc-banner-mostrar-nome").checked = data.landing_banner_mostrar_nome !== false;
+  mostrarBanner();
 
   mostrarAvisoBot();
   mostrarDivulgar();
@@ -310,6 +417,17 @@ document.getElementById("lpc-form").addEventListener("submit", async (e) => {
 
   btn.disabled = true;
   btn.textContent = "Salvando...";
+  try {
+    dados.landing_banner_url = await prepararBanner();
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false;
+    btn.textContent = "Salvar";
+    erroEl.textContent = "Não foi possível enviar a foto de capa. Tente de novo.";
+    erroEl.style.display = "block";
+    return;
+  }
+  dados.landing_banner_mostrar_nome = document.getElementById("lpc-banner-mostrar-nome").checked;
   const { error } = await supabaseClient.from("barbearias").update(dados).eq("id", barbearia.id);
   btn.disabled = false;
   btn.textContent = "Salvar";
@@ -328,6 +446,17 @@ document.getElementById("lpc-form").addEventListener("submit", async (e) => {
 
   Object.assign(barbearia, dados);
   slugSalvo = slug;
+  // foto antiga trocada ou removida: apaga do Storage (sem travar se falhar)
+  const antigo = caminhoDoBanner(banner.atual);
+  if (antigo && banner.atual !== dados.landing_banner_url) {
+    supabaseClient.storage.from(BANNER_BUCKET).remove([antigo]).catch(() => {});
+  }
+  if (banner.url && banner.url.startsWith("blob:")) URL.revokeObjectURL(banner.url);
+  banner.atual = dados.landing_banner_url;
+  banner.url = banner.atual;
+  banner.arquivo = null;
+  document.getElementById("lpc-banner-status").textContent = "";
+  mostrarBanner();
   document.getElementById("lpc-instagram").value = dados.instagram ? "@" + dados.instagram : "";
   okEl.textContent = dados.landing_publicada ? "Página salva e publicada." : "Página salva (não publicada).";
   okEl.style.display = "block";

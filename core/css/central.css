@@ -1787,3 +1787,8 @@ button {
     flex: 1;
   }
 }
+
+.os-voltar {
+  display: inline-flex;
+  text-decoration: none;
+}

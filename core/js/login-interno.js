@@ -31,7 +31,10 @@ const supabaseCentral = window.supabase.createClient(
 );
 
 // Central e este login ficam na mesma pasta.
-const CENTRAL_URL = "central.html";
+// ?volta=ordens.html leva de volta para a página do Core que pediu o login
+// (só aceita arquivo .html desta mesma pasta)
+const VOLTA = new URLSearchParams(location.search).get("volta");
+const CENTRAL_URL = /^[a-z0-9-]+\.html$/i.test(VOLTA || "") ? VOLTA : "central.html";
 
 document
   .getElementById("loginInternoForm")

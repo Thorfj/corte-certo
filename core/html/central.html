@@ -36,7 +36,6 @@
     <div class="tabs">
       <button class="tab-btn active" data-secao="operacional" data-tab="leads">Leads</button>
       <button class="tab-btn" data-secao="operacional" data-tab="respostas">Respostas <span class="tab-qtd hidden" id="respostasQtd"></span></button>
-      <button class="tab-btn" data-secao="operacional" data-tab="ordens">Ordens de serviço <span class="tab-qtd hidden" id="ordensQtd"></span></button>
       <button class="tab-btn" data-secao="operacional" data-tab="funil">Funil</button>
       <button class="tab-btn" data-secao="operacional" data-tab="mensagens">Mensagens</button>
       <button class="tab-btn" data-secao="operacional" data-tab="whatsapp">WhatsApp</button>
@@ -110,24 +109,6 @@
     </div>
 
     <!-- ===================== ABA: WHATSAPP DA PROSPECÇÃO ===================== -->
-    <!-- ===================== ABA: ORDENS DE SERVIÇO (cadastros do setup) ===================== -->
-    <div class="tab-panel" id="tab-ordens">
-      <div class="report-head resp-topo">
-        <p class="text-secondary" id="ordensInfo">Carregando ordens...</p>
-        <div class="os-filtros">
-          <select id="ordensFiltro" class="toolbar-input os-select" aria-label="Filtrar ordens">
-            <option value="abertas">Abertas (novas e em andamento)</option>
-            <option value="concluido">Concluídas</option>
-            <option value="cancelado">Canceladas</option>
-            <option value="todas">Todas</option>
-          </select>
-          <button type="button" class="btn" id="ordensAtualizar">Atualizar</button>
-        </div>
-      </div>
-      <p class="text-secondary os-dica">Cada ordem é um cadastro enviado pelo formulário do setup (<a href="/cadastro-setup/" target="_blank" rel="noopener">barbozap.com.br/cadastro-setup</a>). Use os botões "copiar" para passar os dados para o CRM e mude o status conforme avança.</p>
-      <div id="ordensLista"></div>
-    </div>
-
     <!-- ===================== ABA: RESPOSTAS (IA) ===================== -->
     <div class="tab-panel" id="tab-respostas">
       <div class="report-head resp-topo">
@@ -553,7 +534,7 @@
     </div>
   </div>
 
-  <script src="../js/central.js?v=20261202"></script>
+  <script src="../js/central.js?v=20261202b"></script>
 </body>
 
 </html>

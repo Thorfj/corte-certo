@@ -1792,3 +1792,33 @@ button {
   display: inline-flex;
   text-decoration: none;
 }
+
+.os-link-cliente {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  border: 1px solid #cfe5d8;
+  border-left: 4px solid #12804a;
+  border-radius: 12px;
+  background: #f1f8f4;
+}
+.os-link-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.os-link-texto code {
+  font-size: 14px;
+  color: #0d6b3d;
+  word-break: break-all;
+}
+.os-link-acoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

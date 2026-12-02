@@ -25,3 +25,4 @@ Cada post tem duas versões: `<slug>-1280.jpg` (topo do post) e
 | falar-com-humano | https://images.unsplash.com/photo-1593702288056-7927b442d0fa |
 | tempo-de-voltar-cada-servico | https://images.unsplash.com/photo-1635273051937-a0ddef9573b6 |
 | mensagens-whatsapp-cliente-responde | https://images.unsplash.com/photo-1519500528352-2d1460418d41 |
+| reajuste-preco-corte | https://images.unsplash.com/photo-1592647420148-bfcc177e2117 |

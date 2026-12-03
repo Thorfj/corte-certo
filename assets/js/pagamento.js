@@ -189,6 +189,10 @@
       $("tCpf").value = formatarDoc(d.cpf_cnpj || "");
       $("tEmail").value = d.email || "";
       $("tTelefone").value = formatarTelefone(d.telefone || "");
+      // CEP e número vêm do CRM 2.0 já preenchidos (o cliente pode corrigir)
+      const cep = soDigitos(d.cep).slice(0, 8);
+      $("tCep").value = cep.length > 5 ? cep.slice(0, 5) + "-" + cep.slice(5) : cep;
+      $("tNumero").value = d.numero_endereco || "";
       mostrar("pgConteudo");
     } catch (err) {
       if (err.status === 404) $("pgInvalidoMsg").textContent = err.message;

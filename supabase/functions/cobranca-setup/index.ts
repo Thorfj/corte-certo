@@ -2,7 +2,7 @@
    BARBOZAP — Edge Function: cobranca-setup
    Chamada pelo Core (CRM 2.0 › Operacional), só pela equipe interna.
 
-   POST { acao: "criar", nome, cpf_cnpj, email, whatsapp?, lead_id?, forma? }
+   POST { acao: "criar", nome, cpf_cnpj, email, cep, numero_endereco, whatsapp?, lead_id?, forma? }
      Cria (ou reaproveita) o cliente no Asaas e uma assinatura própria
      de R$ 67/mês. A 1ª fatura dessa assinatura vira R$ 200
      (R$ 133 de setup + R$ 67 do 1º mês). Pagando no cartão, o Asaas
@@ -95,10 +95,14 @@ Deno.serve(async (req: Request) => {
       const whatsapp = soDigitos(body.whatsapp);
       const forma = body.forma === "cartao_pix" ? "cartao_pix" : "cartao";
       const leadId = Number(body.lead_id) > 0 ? Number(body.lead_id) : null;
+      const cep = soDigitos(body.cep);
+      const numeroEndereco = String(body.numero_endereco ?? "").trim().slice(0, 20);
 
       if (!nome) return json({ error: "Informe o nome do cliente." }, 400);
       if (![11, 14].includes(cpfCnpj.length)) return json({ error: "CPF ou CNPJ inválido." }, 400);
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "E-mail inválido." }, 400);
+      if (cep.length !== 8) return json({ error: "CEP inválido (8 números)." }, 400);
+      if (!numeroEndereco) return json({ error: "Informe o número do endereço." }, 400);
 
       const { data: linha, error: insErr } = await admin
         .from("cobrancas_setup")
@@ -107,6 +111,8 @@ Deno.serve(async (req: Request) => {
           cpf_cnpj: cpfCnpj,
           email,
           whatsapp: whatsapp || null,
+          cep,
+          numero_endereco: numeroEndereco,
           forma,
           lead_id: leadId,
           criado_por: user.id,
@@ -131,6 +137,8 @@ Deno.serve(async (req: Request) => {
               cpfCnpj,
               email,
               mobilePhone: whatsapp || undefined,
+              postalCode: cep,
+              addressNumber: numeroEndereco,
               // o cliente paga pela página do Barbozap: sem e-mails/SMS do
               // Asaas com o link da fatura deles
               notificationDisabled: true,

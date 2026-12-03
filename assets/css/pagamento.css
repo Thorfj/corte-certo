@@ -110,3 +110,5 @@
 }
 .pg .field { min-width: 0; }
 .pg .field input { width: 100%; min-width: 0; box-sizing: border-box; }
+/* blocos com display próprio: garante que [hidden] esconda */
+.pg [hidden] { display: none !important; }

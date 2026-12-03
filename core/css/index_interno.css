@@ -307,3 +307,27 @@
     padding: 25px;
   }
 }
+
+/* Central de Aquisição: inativa (a prospecção foi para o CRM 2.0) */
+.tool-card.inativa {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.22);
+  opacity: 0.62;
+  filter: grayscale(1);
+}
+.tool-card.inativa:hover {
+  opacity: 0.85;
+  transform: none;
+  box-shadow: none;
+}
+.tool-card.inativa .tool-icon {
+  background: var(--cream-2);
+  color: var(--muted);
+}
+.tool-card.inativa .tool-status {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--muted);
+}
+.tool-card.inativa .tool-link {
+  color: var(--muted);
+}

@@ -5,8 +5,6 @@
      iniciado_em / concluido_em / cancelado_em são marcados no banco
      quando o status muda).
    - Funil do CRM 2.0: etapas, origens, responsáveis, perdas.
-   - Central de Aquisição: os relatórios da Central num iframe
-     (central.html?embed=relatorios), sempre iguais aos de lá.
    Usa window.CRM2 (crm2.js).
    ============================================================ */
 window.CRM2Relatorios = (function () {
@@ -256,16 +254,6 @@ window.CRM2Relatorios = (function () {
     );
   }
 
-  // ---------- Central de Aquisição (iframe) ----------
-  function abrirCentral() {
-    const frame = document.getElementById("relCentralFrame");
-    if (!frame.src) frame.src = "central.html?embed=relatorios";
-  }
-  window.addEventListener("message", (e) => {
-    if (e.origin !== location.origin || !e.data || e.data.tipo !== "central-altura") return;
-    document.getElementById("relCentralFrame").style.height = Math.max(400, e.data.altura) + "px";
-  });
-
   // ---------- abas ----------
   function mostrarAba(aba) {
     abaAtual = aba;
@@ -273,7 +261,6 @@ window.CRM2Relatorios = (function () {
     document.querySelectorAll("#secao-relatorios .c2-rel").forEach((p) => p.classList.toggle("hidden", p.id !== "rel-" + aba));
     if (aba === "ordens") carregarOrdens().catch(console.error);
     if (aba === "funil") renderizarFunil();
-    if (aba === "central") abrirCentral();
   }
 
   function iniciar() {

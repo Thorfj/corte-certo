@@ -82,14 +82,9 @@
           <label>CPF ou CNPJ *<input name="cpf_cnpj" class="toolbar-input" required inputmode="numeric" placeholder="só números"></label>
           <label>E-mail *<input name="email" type="email" class="toolbar-input" required></label>
           <label>WhatsApp<input name="whatsapp" class="toolbar-input" inputmode="tel" placeholder="(41) 99999-0000"></label>
-          <label>Forma de pagamento
-            <select name="forma" class="toolbar-input">
-              <option value="cartao">Só cartão (mensalidade automática)</option>
-              <option value="cartao_pix">Cartão ou Pix (no Pix, fatura todo mês)</option>
-            </select>
-          </label>
+          <input type="hidden" name="forma" value="cartao">
         </div>
-        <p class="text-secondary cob-dica">O Asaas manda a fatura por e-mail também. O link vence em 3 dias.</p>
+        <p class="text-secondary cob-dica">O cliente paga no cartão pela página do Barbozap (barbozap.com.br/pagamento). O cartão fica salvo para a mensalidade de R$ 67.</p>
         <div class="cob-botoes">
           <button type="button" class="btn" id="cobFormCancelar">Cancelar</button>
           <button type="submit" class="btn btn-primary">Gerar cobrança no Asaas</button>
@@ -291,7 +286,7 @@
     </div>
   </div>
 
-  <script src="../js/cobrancas-setup.js?v=20261203"></script>
+  <script src="../js/cobrancas-setup.js?v=20261203b"></script>
   <script src="../js/ordens-modulo.js?v=20261203c"></script>
   <script src="../js/crm2.js?v=20261203c"></script>
   <script src="../js/crm2-relatorios.js?v=20261203b"></script>

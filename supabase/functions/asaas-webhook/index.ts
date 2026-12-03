@@ -107,7 +107,14 @@ Deno.serve(async (req: Request) => {
     /*
      * Eventos relacionados a cobranças.
      */
-    if (body.payment?.id) {
+    // Só cobranças da assinatura mensal (R$ 67) mexem no status da barbearia.
+    // Cobranças avulsas (ex.: o setup de R$ 200, feito à mão no Asaas antes de
+    // a barbearia existir) são só registradas aqui e respondidas com 200, senão
+    // o Asaas reenviaria o evento e poderia pausar a fila de webhooks inteira.
+    let ignorado: string | null = null;
+    if (body.payment?.id && !body.payment.subscription) {
+      ignorado = "cobrança avulsa (fora da assinatura): ignorada";
+    } else if (body.payment?.id) {
       await processarCobranca(body);
     }
 
@@ -123,7 +130,7 @@ Deno.serve(async (req: Request) => {
         .from("asaas_webhook_events")
         .update({
           processado_em: new Date().toISOString(),
-          erro: null,
+          erro: ignorado,
         })
         .eq("event_id", eventId);
     }
@@ -132,6 +139,7 @@ Deno.serve(async (req: Request) => {
       received: true,
       event_id: eventId,
       event_type: eventType,
+      ...(ignorado ? { ignored: ignorado } : {}),
     });
   } catch (error) {
     const errorMessage =

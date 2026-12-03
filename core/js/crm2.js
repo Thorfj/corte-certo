@@ -223,7 +223,7 @@ async function mudarEtapa(id, etapa) {
   Object.assign(lead, mudanca);
   renderizar();
   if (etapa === "ganho") {
-    alert(`${lead.barbearia} fechou! 🎉\n\nPróximo passo: mandar o formulário do setup (Core › Ordens › "Copiar mensagem pronta") depois que o pagamento cair no Asaas.`);
+    alert(`${lead.barbearia} fechou! 🎉\n\nPróximo passo: mandar o formulário do setup (CRM 2.0 › Operacional › "Copiar mensagem pronta") depois que o pagamento cair no Asaas.`);
   }
 }
 
@@ -409,8 +409,37 @@ async function copiarCobranca(botao) {
   setTimeout(() => (botao.textContent = original), 1500);
 }
 
+// ---------- seções: Aquisição / Operacional / Relatórios ----------
+const SECOES = ["aquisicao", "operacional", "relatorios"];
+function abrirSecao(secao, { atualizarHash = true } = {}) {
+  if (!SECOES.includes(secao)) secao = "aquisicao";
+  document.querySelectorAll(".secao-btn").forEach((b) => {
+    const ativo = b.dataset.secao === secao;
+    b.classList.toggle("active", ativo);
+    b.setAttribute("aria-pressed", String(ativo));
+  });
+  SECOES.forEach((s) => document.getElementById("secao-" + s).classList.toggle("hidden", s !== secao));
+  document.getElementById("c2Novo").classList.toggle("hidden", secao !== "aquisicao");
+  if (atualizarHash) history.replaceState(null, "", "#" + secao);
+  if (secao === "relatorios" && window.CRM2Relatorios) window.CRM2Relatorios.abrir();
+}
+
+// dados que a aba Relatórios usa
+window.CRM2 = {
+  cliente: supabaseCentral,
+  leads: () => leads,
+  equipe: () => equipe,
+  ETAPAS,
+  ORIGENS,
+  nomeResponsavel,
+  esc,
+};
+
 // ---------- eventos ----------
 document.addEventListener("DOMContentLoaded", async () => {
+  document.querySelectorAll(".secao-btn").forEach((b) => b.addEventListener("click", () => abrirSecao(b.dataset.secao)));
+  abrirSecao(location.hash.slice(1), { atualizarHash: false });
+
   document.getElementById("c2FiltroOrigem").innerHTML +=
     Object.entries(ORIGENS).map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
   document.getElementById("c2Origem").innerHTML = Object.entries(ORIGENS)
@@ -486,7 +515,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     if (await checarAcesso()) {
       await carregarEquipe();
-      await carregarLeads();
+      await Promise.all([
+        carregarLeads(),
+        // ordens carregam já, para o contador de novas aparecer no menu Operacional
+        window.OrdensServico.iniciar(supabaseCentral).catch((err) => {
+          console.error(err);
+          document.getElementById("ordensInfo").textContent = "Falha ao carregar as ordens: " + (err.message || err);
+        }),
+      ]);
+      if (location.hash === "#relatorios" && window.CRM2Relatorios) window.CRM2Relatorios.abrir();
     }
   } catch (err) {
     console.error(err);

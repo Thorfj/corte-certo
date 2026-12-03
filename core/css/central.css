@@ -2055,3 +2055,37 @@ button {
 #c2Modal .field-row .field {
   min-width: 170px;
 }
+
+/* Central dentro do CRM 2.0 › Relatórios (central.html?embed=relatorios) */
+body.embed-relatorios {
+  background: transparent;
+}
+.embed-relatorios .topbar,
+.embed-relatorios .page-header,
+.embed-relatorios .secoes,
+.embed-relatorios .tab-btn[data-secao="operacional"] {
+  display: none !important;
+}
+.embed-relatorios .wrap {
+  max-width: none;
+  padding: 0 0 24px;
+}
+.embed-relatorios:not(.embed-pronto) .tab-panel {
+  display: none !important;
+}
+.c2-secao.hidden,
+.c2-rel.hidden {
+  display: none;
+}
+.c2-titulo-secao {
+  margin-bottom: 12px;
+}
+.c2-iframe {
+  width: 100%;
+  min-height: 600px;
+  border: 0;
+  display: block;
+}
+.table-wrap {
+  overflow-x: auto;
+}

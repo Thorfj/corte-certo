@@ -8,7 +8,7 @@
   <title>CRM 2.0 — Barbozap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/central.css?v=20261203c">
+  <link rel="stylesheet" href="../css/central.css?v=20261203d">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -24,34 +24,162 @@
 
   <main class="wrap wrap-largo">
     <div class="page-header">
-      <h1>CRM 2.0 <span class="text-secondary c2-sub">· prospecção ativa</span></h1>
+      <h1>CRM 2.0</h1>
       <span class="os-link-acoes">
         <a class="btn" href="dossie.html">Dossiê</a>
         <a class="btn" href="index.html">← Início do Core</a>
       </span>
     </div>
 
-    <div class="report-head resp-topo">
-      <p class="text-secondary" id="c2Info">Carregando...</p>
-      <div class="os-filtros">
-        <input type="search" id="c2Busca" class="toolbar-input" placeholder="Buscar barbearia, contato, bairro..." aria-label="Buscar">
-        <select id="c2FiltroResp" class="toolbar-input os-select" aria-label="Filtrar por responsável">
-          <option value="">Todos os responsáveis</option>
-        </select>
-        <select id="c2FiltroOrigem" class="toolbar-input os-select" aria-label="Filtrar por origem">
-          <option value="">Todas as origens</option>
-        </select>
-        <button type="button" class="btn btn-primary" id="c2Novo">+ Novo lead</button>
-      </div>
-    </div>
-    <p class="text-secondary os-dica">Funil da prospecção direta (visitas, ligações, Instagram, indicações). A prospecção automática por WhatsApp continua na Central de Aquisição. Arraste os cartões entre as colunas para mudar a etapa; clique num cartão para abrir a ficha e registrar o que aconteceu.</p>
+    <!-- menu: Aquisição (funil de vendas), Operacional (ordens de serviço) e Relatórios -->
+    <nav class="secoes" aria-label="Menu do CRM 2.0">
+      <button type="button" class="secao-btn active" data-secao="aquisicao" aria-pressed="true">Aquisição</button>
+      <button type="button" class="secao-btn" data-secao="operacional" aria-pressed="false">Operacional <span class="tab-qtd hidden" id="ordensQtd"></span></button>
+      <button type="button" class="secao-btn" data-secao="relatorios" aria-pressed="false">Relatórios</button>
+    </nav>
 
-    <section class="c2-hoje hidden" id="c2Hoje">
-      <p class="os-grupo-titulo">Para hoje <span class="tab-qtd" id="c2HojeQtd"></span></p>
-      <div class="c2-hoje-lista" id="c2HojeLista"></div>
+    <!-- ===================== AQUISIÇÃO ===================== -->
+    <section class="c2-secao" id="secao-aquisicao">
+      <div class="report-head resp-topo">
+        <p class="text-secondary" id="c2Info">Carregando...</p>
+        <div class="os-filtros">
+          <input type="search" id="c2Busca" class="toolbar-input" placeholder="Buscar barbearia, contato, bairro..." aria-label="Buscar">
+          <select id="c2FiltroResp" class="toolbar-input os-select" aria-label="Filtrar por responsável">
+            <option value="">Todos os responsáveis</option>
+          </select>
+          <select id="c2FiltroOrigem" class="toolbar-input os-select" aria-label="Filtrar por origem">
+            <option value="">Todas as origens</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="c2Novo">+ Novo lead</button>
+        </div>
+      </div>
+      <p class="text-secondary os-dica">Funil da prospecção direta (visitas, ligações, Instagram, indicações). A prospecção automática por WhatsApp continua na Central de Aquisição. Arraste os cartões entre as colunas para mudar a etapa; clique num cartão para abrir a ficha e registrar o que aconteceu.</p>
+
+      <section class="c2-hoje hidden" id="c2Hoje">
+        <p class="os-grupo-titulo">Para hoje <span class="tab-qtd" id="c2HojeQtd"></span></p>
+        <div class="c2-hoje-lista" id="c2HojeLista"></div>
+      </section>
+
+      <div id="c2Kanban" class="kanban"></div>
     </section>
 
-    <div id="c2Kanban" class="kanban"></div>
+    <!-- ===================== OPERACIONAL ===================== -->
+    <section class="c2-secao hidden" id="secao-operacional">
+      <p class="os-grupo-titulo c2-titulo-secao">Ordens de serviço</p>
+      <section class="os-link-cliente" aria-label="Link do formulário para o cliente">
+        <div class="os-link-texto">
+          <strong>Link do formulário para mandar ao cliente</strong>
+          <span class="text-secondary">Envie depois que ele pagar o setup no Asaas. As respostas chegam aqui como uma nova ordem.</span>
+          <code id="osLinkUrl">https://barbozap.com.br/cadastro-setup/</code>
+        </div>
+        <div class="os-link-acoes">
+          <button type="button" class="btn btn-primary" id="osCopiarLink">Copiar link</button>
+          <button type="button" class="btn" id="osCopiarMensagem">Copiar mensagem pronta</button>
+          <a class="btn" href="/cadastro-setup/" target="_blank" rel="noopener">Abrir formulário</a>
+        </div>
+      </section>
+
+      <div class="report-head resp-topo">
+        <p class="text-secondary" id="ordensInfo">Carregando ordens...</p>
+        <div class="os-filtros">
+          <select id="ordensFiltro" class="toolbar-input os-select" aria-label="Filtrar ordens">
+            <option value="abertas">Abertas (novas e em andamento)</option>
+            <option value="concluido">Concluídas</option>
+            <option value="cancelado">Canceladas</option>
+            <option value="todas">Todas</option>
+          </select>
+          <button type="button" class="btn" id="ordensAtualizar">Atualizar</button>
+        </div>
+      </div>
+      <p class="text-secondary os-dica">Cada ordem é um cadastro enviado pelo formulário do setup. Use os botões "copiar" para passar os dados para o CRM e mude o status conforme avança. Toda ordem nova também chega no seu WhatsApp.</p>
+      <div id="ordensLista"></div>
+    </section>
+
+    <!-- ===================== RELATÓRIOS ===================== -->
+    <section class="c2-secao hidden" id="secao-relatorios">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-rel="ordens">Ordens de serviço</button>
+        <button type="button" class="tab-btn" data-rel="funil">Funil do CRM 2.0</button>
+        <button type="button" class="tab-btn" data-rel="central">Central de Aquisição</button>
+      </div>
+
+      <div class="c2-rel" id="rel-ordens">
+        <div class="com-filtros">
+          <label for="relOsPeriodo" class="text-secondary">Período</label>
+          <select id="relOsPeriodo" class="toolbar-input">
+            <option value="30">Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+            <option value="0" selected>Desde o início</option>
+          </select>
+          <button type="button" class="btn" id="relOsAtualizar">Atualizar</button>
+        </div>
+        <div class="metrics-grid com-kpis" id="relOsKpis"></div>
+        <div class="com-grid">
+          <div class="report-block">
+            <p class="report-title">Tempo em cada fase</p>
+            <p class="report-sub">Média das ordens do período. Fila: da chegada do formulário até começar o setup. Setup: do início até liberar o acesso.</p>
+            <div id="relOsFases"></div>
+          </div>
+          <div class="report-block">
+            <p class="report-title">Ordens por semana</p>
+            <p class="report-sub">Formulários recebidos em cada semana (últimas 12).</p>
+            <div class="chart-wrap" id="relOsSemanas"></div>
+          </div>
+        </div>
+        <div class="report-block">
+          <p class="report-title">Esperando agora</p>
+          <p class="report-sub">Ordens abertas, da mais antiga para a mais nova.</p>
+          <div id="relOsAbertas"></div>
+        </div>
+        <div class="report-block">
+          <p class="report-title">Ordens do período</p>
+          <div id="relOsTabela"></div>
+        </div>
+      </div>
+
+      <div class="c2-rel hidden" id="rel-funil">
+        <div class="com-filtros">
+          <label for="relFunilPeriodo" class="text-secondary">Leads criados</label>
+          <select id="relFunilPeriodo" class="toolbar-input">
+            <option value="30">Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+            <option value="0" selected>Desde o início</option>
+          </select>
+          <select id="relFunilResp" class="toolbar-input" aria-label="Responsável">
+            <option value="">Todos os responsáveis</option>
+          </select>
+        </div>
+        <div class="metrics-grid com-kpis" id="relFunilKpis"></div>
+        <div class="com-grid">
+          <div class="report-block">
+            <p class="report-title">Leads por etapa</p>
+            <div id="relFunilEtapas"></div>
+          </div>
+          <div class="report-block">
+            <p class="report-title">Origem dos leads</p>
+            <p class="report-sub">Quantos leads e quantos fecharam, por origem.</p>
+            <div id="relFunilOrigens"></div>
+          </div>
+          <div class="report-block">
+            <p class="report-title">Por responsável</p>
+            <div id="relFunilResps"></div>
+          </div>
+          <div class="report-block">
+            <p class="report-title">Motivos de perda</p>
+            <div id="relFunilPerdas"></div>
+          </div>
+        </div>
+        <div class="report-block">
+          <p class="report-title">Novos leads por semana</p>
+          <div class="chart-wrap" id="relFunilSemanas"></div>
+        </div>
+      </div>
+
+      <div class="c2-rel hidden" id="rel-central">
+        <p class="text-secondary os-dica">Os mesmos relatórios da Central de Aquisição (prospecção automática por WhatsApp): Conversas, Comercial e Relatórios de SaaS.</p>
+        <iframe id="relCentralFrame" class="c2-iframe" title="Relatórios da Central de Aquisição" loading="lazy"></iframe>
+      </div>
+    </section>
   </main>
 
   <!-- ficha do lead -->
@@ -122,7 +250,9 @@
     </div>
   </div>
 
-  <script src="../js/crm2.js?v=20261203"></script>
+  <script src="../js/ordens-modulo.js?v=20261203"></script>
+  <script src="../js/crm2.js?v=20261203b"></script>
+  <script src="../js/crm2-relatorios.js?v=20261203"></script>
 </body>
 
 </html>

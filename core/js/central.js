@@ -2818,10 +2818,22 @@ function renderizarFunilResumo() {
 }
 
 // ---------- init ----------
+// ?embed=relatorios: a Central aparece dentro do CRM 2.0 › Relatórios mostrando só
+// o menu Relatórios (sem topo, sem Operacional) e avisa a altura para o iframe.
+const MODO_EMBED = new URLSearchParams(location.search).get("embed") === "relatorios";
+function iniciarModoEmbed() {
+  document.body.classList.add("embed-relatorios");
+  const avisarAltura = () =>
+    parent.postMessage({ tipo: "central-altura", altura: document.documentElement.scrollHeight }, location.origin);
+  new ResizeObserver(avisarAltura).observe(document.body);
+  avisarAltura();
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   // abas, filtros e modal não dependem de rede — inicializam sempre, mesmo
   // que a checagem de sessão abaixo falhe ou demore.
   initTabs();
+  if (MODO_EMBED) iniciarModoEmbed();
   initFiltros();
   initModal();
   initWhatsapp();
@@ -2834,6 +2846,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const ok = await checarAcesso();
     if (!ok) return;
     await Promise.all([carregarLeads(), carregarMensagens()]);
+    if (MODO_EMBED) {
+      // abre os relatórios só depois dos leads carregados (o Comercial usa eles)
+      document.querySelector('.tab-btn[data-secao="relatorios"]').click();
+      document.body.classList.add("embed-pronto");
+      return;
+    }
     // contador da aba Respostas; o link do e-mail de lead quente abre direto nela
     // contador da aba Respostas (respostas + follow-ups do dia); o link do aviso de lead quente abre direto nela
     if (location.hash === "#respostas" || location.hash === "#followup")

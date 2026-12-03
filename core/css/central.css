@@ -2055,6 +2055,29 @@ button {
 #c2Modal .field-row .field {
   min-width: 170px;
 }
+#c2Modal .field-row .field.c2-campo-curto {
+  flex: 0 1 130px;
+  min-width: 110px;
+}
+.c2-pagamento {
+  border: 1px solid var(--border, #e4e2dc);
+  border-radius: 12px;
+  padding: 12px 14px 4px;
+  margin: 4px 0 14px;
+  background: #fafaf8;
+}
+.c2-pagamento legend {
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--primary, #2f6b45);
+}
+.c2-pagamento-dica {
+  font-size: 13px;
+  margin: 0 0 10px;
+}
 
 /* Central dentro do CRM 2.0 › Relatórios (central.html?embed=relatorios) */
 body.embed-relatorios {

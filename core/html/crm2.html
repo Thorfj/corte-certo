@@ -8,7 +8,7 @@
   <title>CRM 2.0 — Barbozap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/central.css?v=20261203g">
+  <link rel="stylesheet" href="../css/central.css?v=20261203h">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -251,7 +251,19 @@
           <div class="field"><label for="c2ProximoContato">Data do próximo contato</label><input type="date" id="c2ProximoContato" name="proximo_contato"></div>
         </div>
         <div class="field hidden" id="c2MotivoCampo"><label for="c2Motivo">Motivo da perda</label><input id="c2Motivo" name="motivo_perda" maxlength="200"></div>
-        <div class="field"><label for="c2Notas">Notas</label><textarea id="c2Notas" name="notas" rows="3" maxlength="5000"></textarea></div>
+        <fieldset class="c2-pagamento">
+          <legend>Dados para o pagamento</legend>
+          <p class="text-secondary c2-pagamento-dica">Pegue durante a negociação: vão direto para a cobrança do setup e chegam preenchidos na página de pagamento.</p>
+          <div class="field-row">
+            <div class="field"><label for="c2PagNome">Nome do titular / razão social</label><input id="c2PagNome" name="pagador_nome" maxlength="120"></div>
+            <div class="field"><label for="c2Cpf">CPF ou CNPJ</label><input id="c2Cpf" name="cpf_cnpj" inputmode="numeric" maxlength="18"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="c2Email">E-mail</label><input id="c2Email" name="email" type="email" maxlength="160"></div>
+            <div class="field c2-campo-curto"><label for="c2Cep">CEP</label><input id="c2Cep" name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000"></div>
+            <div class="field c2-campo-curto"><label for="c2Numero">Número</label><input id="c2Numero" name="numero_endereco" maxlength="20" placeholder="Ex.: 120"></div>
+          </div>
+        </fieldset>
         <p class="modal-error" id="c2Erro"></p>
         <div class="c2-acoes">
           <button type="button" class="btn ds-excluir hidden" id="c2Excluir">Excluir</button>
@@ -288,9 +300,9 @@
     </div>
   </div>
 
-  <script src="../js/cobrancas-setup.js?v=20261203e"></script>
+  <script src="../js/cobrancas-setup.js?v=20261203f"></script>
   <script src="../js/ordens-modulo.js?v=20261203c"></script>
-  <script src="../js/crm2.js?v=20261203c"></script>
+  <script src="../js/crm2.js?v=20261203d"></script>
   <script src="../js/crm2-relatorios.js?v=20261203b"></script>
 </body>
 

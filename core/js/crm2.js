@@ -243,9 +243,11 @@ function abrirFicha(lead) {
   f.reset();
   document.getElementById("c2ModalTitulo").textContent = lead ? lead.barbearia : "Novo lead";
   const valores = lead || { origem: "visita", etapa: "prospect", responsavel_id: eu.id };
-  for (const campo of ["barbearia", "contato", "instagram", "cidade", "bairro", "origem", "etapa", "responsavel_id", "proximo_passo", "proximo_contato", "motivo_perda", "notas"]) {
+  for (const campo of ["barbearia", "contato", "instagram", "cidade", "bairro", "origem", "etapa", "responsavel_id", "proximo_passo", "proximo_contato", "motivo_perda", "pagador_nome", "email", "numero_endereco"]) {
     if (f.elements[campo]) f.elements[campo].value = valores[campo] ?? "";
   }
+  f.elements.cpf_cnpj.value = valores.cpf_cnpj ? formatarDocumento(valores.cpf_cnpj) : "";
+  f.elements.cep.value = formatarCep(valores.cep);
   f.elements.whatsapp.value = formatarTelefone(valores.whatsapp);
   document.getElementById("c2Erro").classList.remove("show");
   document.getElementById("c2Duplicado").classList.add("hidden");
@@ -313,6 +315,19 @@ async function salvarFicha(e) {
     return;
   }
   const texto = (campo) => f.elements[campo].value.trim() || null;
+  const doc = f.elements.cpf_cnpj.value.replace(/\D/g, "");
+  const cep = f.elements.cep.value.replace(/\D/g, "");
+  const email = f.elements.email.value.trim().toLowerCase();
+  const problema =
+    doc && ![11, 14].includes(doc.length) ? "CPF ou CNPJ inválido (11 ou 14 números)."
+    : email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "E-mail inválido."
+    : cep && cep.length !== 8 ? "CEP inválido (8 números)."
+    : "";
+  if (problema) {
+    erro.textContent = problema;
+    erro.classList.add("show");
+    return;
+  }
   const registro = {
     barbearia: f.elements.barbearia.value.trim(),
     contato: texto("contato"),
@@ -326,7 +341,11 @@ async function salvarFicha(e) {
     proximo_passo: texto("proximo_passo"),
     proximo_contato: f.elements.proximo_contato.value || null,
     motivo_perda: f.elements.etapa.value === "perdido" ? texto("motivo_perda") : null,
-    notas: texto("notas"),
+    pagador_nome: texto("pagador_nome"),
+    cpf_cnpj: doc || null,
+    email: email || null,
+    cep: cep || null,
+    numero_endereco: texto("numero_endereco"),
     atualizado_em: new Date().toISOString(),
   };
   const botao = document.getElementById("c2Salvar");
@@ -391,14 +410,30 @@ async function carregarHistorico(leadId) {
 // abre o formulário de cobrança em Operacional já preenchido.
 function gerarCobranca() {
   if (!leadAberto || !window.CobrancasSetup) return;
-  const lead = leadAberto;
+  // usa o que está na ficha agora (mesmo se ainda não clicou em Salvar)
+  const f = document.getElementById("c2Form");
+  const v = (campo) => f.elements[campo].value.trim();
+  const dados = {
+    nome: v("pagador_nome") || v("contato") || v("barbearia"),
+    whatsapp: normalizarTelefone(v("whatsapp")) || "",
+    cpf_cnpj: v("cpf_cnpj"),
+    email: v("email"),
+    cep: v("cep"),
+    numero_endereco: v("numero_endereco"),
+    lead_id: leadAberto.id,
+  };
+  if (dados.whatsapp === "invalido") dados.whatsapp = "";
   fecharFicha();
   abrirSecao("operacional");
-  window.CobrancasSetup.abrirForm({
-    nome: lead.contato || lead.barbearia,
-    whatsapp: lead.whatsapp,
-    lead_id: lead.id,
-  });
+  window.CobrancasSetup.abrirForm(dados);
+}
+
+function formatarDocumento(v) {
+  return window.CobrancasSetup ? window.CobrancasSetup.formatarDoc(v) : String(v || "");
+}
+function formatarCep(v) {
+  const d = String(v || "").replace(/\D/g, "").slice(0, 8);
+  return d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
 }
 
 // ---------- seções: Aquisição / Operacional / Relatórios ----------
@@ -447,6 +482,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("c2Form").addEventListener("submit", salvarFicha);
   document.getElementById("c2Form").addEventListener("input", atualizarCamposDependentes);
   document.getElementById("c2Whatsapp").addEventListener("blur", () => checarDuplicado().catch(console.error));
+  document.getElementById("c2Cpf").addEventListener("input", (e) => (e.target.value = formatarDocumento(e.target.value.replace(/\D/g, "").slice(0, 14))));
+  document.getElementById("c2Cep").addEventListener("input", (e) => (e.target.value = formatarCep(e.target.value)));
   document.getElementById("c2Excluir").addEventListener("click", excluirLead);
   document.getElementById("c2CopiarCobranca").addEventListener("click", gerarCobranca);
   document.querySelector("#c2Modal [data-fechar]").addEventListener("click", fecharFicha);

@@ -1843,3 +1843,101 @@ button {
   background: #f1f8f4;
   border-color: #cfe5d8;
 }
+
+/* ---------- Dossiê ---------- */
+.ds-indice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.ds-indice a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #cfe5d8;
+  background: #f1f8f4;
+  color: #0d6b3d;
+  font-size: 13px;
+  text-decoration: none;
+}
+.ds-secao {
+  margin-bottom: 26px;
+  scroll-margin-top: 20px;
+}
+.ds-item,
+.ds-form {
+  margin-top: 10px;
+}
+.ds-item-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ds-item h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.ds-editar {
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.ds-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.ds-link a {
+  color: #0d6b3d;
+  word-break: break-all;
+  font-size: 14px;
+}
+.ds-conteudo {
+  margin: 10px 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f6f6f4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.ds-conteudo a {
+  color: #0d6b3d;
+}
+.ds-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ds-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: #555;
+  flex: 1;
+}
+.ds-form textarea {
+  resize: vertical;
+  font: inherit;
+}
+.ds-form-linha {
+  display: flex;
+  gap: 10px;
+}
+.ds-form-linha label:last-child {
+  flex: 0 0 110px;
+}
+.ds-acoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ds-excluir {
+  margin-left: auto;
+  color: #b3261e;
+}

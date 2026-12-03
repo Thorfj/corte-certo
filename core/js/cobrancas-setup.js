@@ -198,10 +198,14 @@ window.CobrancasSetup = (function () {
     form.elements.whatsapp.value = dados.whatsapp || "";
     form.elements.email.value = dados.email || "";
     form.elements.cpf_cnpj.value = dados.cpf_cnpj || "";
+    form.elements.cep.value = dados.cep || "";
+    form.elements.numero_endereco.value = dados.numero_endereco || "";
     form.dataset.leadId = dados.lead_id || "";
     document.getElementById("cobNova").classList.add("hidden");
     form.scrollIntoView({ behavior: "smooth", block: "center" });
-    (dados.nome ? form.elements.cpf_cnpj : form.elements.nome).focus();
+    // foco no primeiro campo obrigatório que ficou vazio
+    const vazio = ["nome", "cpf_cnpj", "email", "cep", "numero_endereco"].find((n) => !form.elements[n].value);
+    (vazio ? form.elements[vazio] : form.querySelector('button[type="submit"]')).focus();
   }
 
   function fecharForm() {

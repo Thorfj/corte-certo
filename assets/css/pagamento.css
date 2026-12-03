@@ -1,0 +1,112 @@
+/* ============================================================
+   BARBOZAP — PAGAMENTO.CSS
+   Página de pagamento do setup (/pagamento/?c=<código>).
+   Reaproveita os campos e cartões do teste-gratis.css.
+   ============================================================ */
+.pg {
+  max-width: 980px;
+  padding-top: 36px;
+  padding-bottom: 80px;
+}
+.pg-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: 28px;
+}
+.pg-badge {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--green);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.pg-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 20px;
+  align-items: start;
+}
+.pg-card {
+  padding: 30px 28px;
+}
+.pg-titulo {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.15;
+  margin: 0 0 18px;
+}
+.pg-texto {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 14px;
+}
+.pg-texto strong { color: var(--ink); }
+.pg-pequeno { font-size: 13px; }
+.pg-valor {
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin: 12px 0 14px;
+  color: var(--ink);
+}
+.pg-valor strong { font-size: 52px; font-weight: 600; }
+.pg-valor span { font-size: 22px; }
+.pg-lista {
+  margin: 0 0 18px 18px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  display: grid;
+  gap: 6px;
+}
+.pg-recorrencia {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--green-panel, #eef4f0);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.pg-recorrencia span { color: var(--muted); }
+.pg-grupo {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin: 6px 0 12px;
+}
+.pg-linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+.pg .field input.invalido { border-color: var(--brick); }
+.pg-whats { display: inline-block; margin-top: 6px; }
+.pg-sucesso {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+}
+.pg-sucesso .tg-success-icon { margin: 0 auto 16px; }
+.pg-pagando { opacity: 0.7; pointer-events: none; }
+
+@media (max-width: 760px) {
+  .pg { padding-top: 24px; }
+  .pg-grade { grid-template-columns: 1fr; }
+  .pg-card { padding: 24px 18px; }
+  .pg-valor strong { font-size: 44px; }
+}
+@media (max-width: 420px) {
+  .pg-linha { grid-template-columns: 1fr; }
+}
+.pg .field { min-width: 0; }
+.pg .field input { width: 100%; min-width: 0; box-sizing: border-box; }

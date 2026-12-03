@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pagamento do setup — Barbozap</title>
+  <!-- Página de pagamento de cada cliente (link com código): não aparece no Google -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/global.css?v=20261202">
+  <link rel="stylesheet" href="/assets/css/teste-gratis.css">
+  <link rel="stylesheet" href="/assets/css/pagamento.css?v=20261203b">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+
+<body>
+  <main class="pg wrap">
+    <div class="pg-marca"><span class="pg-badge">BZ</span> Barbozap</div>
+
+    <!-- carregando -->
+    <section class="tg-form-card pg-card" id="pgCarregando">
+      <p class="pg-texto">Carregando o seu pagamento...</p>
+    </section>
+
+    <!-- link inválido -->
+    <section class="tg-form-card pg-card" id="pgInvalido" hidden>
+      <h1 class="pg-titulo">Link indisponível</h1>
+      <p class="pg-texto" id="pgInvalidoMsg">Este link de pagamento não é válido ou foi cancelado.</p>
+      <a class="btn-primary pg-whats" href="https://wa.me/554137952535" target="_blank" rel="noopener">Falar com a gente no WhatsApp</a>
+    </section>
+
+    <!-- pagamento -->
+    <div class="pg-grade" id="pgConteudo" hidden>
+      <aside class="tg-form-card pg-card pg-resumo">
+        <span class="eyebrow">Setup Barbozap</span>
+        <p class="pg-valor">R$ <strong id="pgValor">200</strong><span>,00</span></p>
+        <p class="pg-texto">Olá, <strong id="pgNome"></strong>! Este é o pagamento único do setup, que já inclui:</p>
+        <ul class="pg-lista">
+          <li>Toda a configuração feita pela nossa equipe: serviços, horários, equipe, WhatsApp e agenda Google</li>
+          <li>O 1º mês de uso do Barbozap</li>
+        </ul>
+        <div class="pg-recorrencia">
+          <strong>Depois: R$ 67/mês no mesmo cartão</strong>
+          <span>A mensalidade começa 30 dias depois de liberarmos o seu acesso e é cobrada automaticamente. Você não precisa fazer mais nada.</span>
+        </div>
+      </aside>
+
+      <section class="tg-form-card pg-card">
+        <h1 class="pg-titulo">Pagamento com cartão de crédito</h1>
+        <form id="pgForm" novalidate autocomplete="on">
+          <p class="pg-grupo">Cartão</p>
+          <div class="field">
+            <label for="cNumero">Número do cartão</label>
+            <input id="cNumero" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23" required>
+          </div>
+          <div class="field">
+            <label for="cNome">Nome impresso no cartão</label>
+            <input id="cNome" autocomplete="cc-name" maxlength="80" required>
+          </div>
+          <div class="pg-linha">
+            <div class="field">
+              <label for="cValidade">Validade</label>
+              <input id="cValidade" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="7" required>
+            </div>
+            <div class="field">
+              <label for="cCvv">CVV</label>
+              <input id="cCvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4" required>
+            </div>
+          </div>
+
+          <p class="pg-grupo">Titular do cartão</p>
+          <div class="field">
+            <label for="tCpf">CPF ou CNPJ do titular</label>
+            <input id="tCpf" inputmode="numeric" maxlength="18" required>
+          </div>
+          <div class="pg-linha">
+            <div class="field">
+              <label for="tEmail">E-mail</label>
+              <input id="tEmail" type="email" autocomplete="email" required>
+            </div>
+            <div class="field">
+              <label for="tTelefone">Celular (com DDD)</label>
+              <input id="tTelefone" inputmode="tel" autocomplete="tel" placeholder="(41) 99999-0000" maxlength="16" required>
+            </div>
+          </div>
+          <div class="pg-linha">
+            <div class="field">
+              <label for="tCep">CEP</label>
+              <input id="tCep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" required>
+            </div>
+            <div class="field">
+              <label for="tNumero">Número do endereço</label>
+              <input id="tNumero" maxlength="10" required>
+            </div>
+          </div>
+
+          <div class="tg-error" id="pgErro" hidden></div>
+          <button type="submit" class="btn-primary tg-submit" id="pgPagar">Pagar R$ 200,00</button>
+          <p class="tg-form-note">🔒 Pagamento processado com segurança. Os dados do cartão não ficam guardados no Barbozap.</p>
+        </form>
+      </section>
+    </div>
+
+    <!-- pago -->
+    <section class="tg-form-card pg-card pg-sucesso" id="pgPago" hidden>
+      <div class="tg-success-icon">✓</div>
+      <h1 class="pg-titulo">Pagamento aprovado!</h1>
+      <p class="pg-texto">Obrigado! Agora é com a gente: em instantes te mandamos no WhatsApp o formulário para começarmos a configuração da sua barbearia.</p>
+      <p class="pg-texto pg-pequeno">A mensalidade de R$ 67 começa 30 dias depois de liberarmos o seu acesso, no mesmo cartão.</p>
+    </section>
+  </main>
+
+  <script src="/assets/js/pagamento.js?v=20261203"></script>
+</body>
+
+</html>

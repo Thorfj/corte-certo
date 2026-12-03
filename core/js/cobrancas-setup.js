@@ -61,6 +61,10 @@ window.CobrancasSetup = (function () {
     "A partir do 2º mês, a mensalidade de R$ 67 é cobrada automaticamente no mesmo cartão, 30 dias depois de liberarmos o seu acesso. Você não precisa fazer mais nada.\n\n" +
     "Assim que o pagamento confirmar, te mando o formulário para a gente começar a configuração.";
 
+  // link da página de pagamento do Barbozap (só cartão, sem a página do Asaas)
+  const linkPagamento = (c) =>
+    c.token && c.forma !== "cartao_pix" ? `https://barbozap.com.br/pagamento/?c=${c.token}` : c.fatura_url || "";
+
   async function mensagemPronta(c) {
     let modelo = MENSAGEM_PADRAO;
     try {
@@ -70,7 +74,7 @@ window.CobrancasSetup = (function () {
     } catch (e) {
       console.error(e);
     }
-    let texto = modelo.replace(/\{link\}/g, c.fatura_url || "");
+    let texto = modelo.replace(/\{link\}/g, linkPagamento(c));
     if (c.forma === "cartao_pix") {
       texto = texto.replace("Pode pagar no cartão por este link:", "Pode pagar por este link (cartão ou Pix):");
       texto = texto.replace(
@@ -148,7 +152,7 @@ window.CobrancasSetup = (function () {
                          <button type="button" class="btn btn-sm" data-cob="atualizar" title="Confere no Asaas se já foi paga">Conferir</button>
                          <button type="button" class="btn btn-sm cob-cancelar" data-cob="cancelar">Cancelar</button>`
                       : c.fatura_url
-                        ? `<a class="btn btn-sm" href="${esc(c.fatura_url)}" target="_blank" rel="noopener">Ver fatura</a>`
+                        ? `<a class="btn btn-sm" href="${esc(c.fatura_url)}" target="_blank" rel="noopener" title="Fatura no Asaas">Ver no Asaas</a>`
                         : ""
                   }
                 </div></td>
@@ -207,8 +211,10 @@ window.CobrancasSetup = (function () {
       const box = document.getElementById("cobResultado");
       box.classList.remove("hidden");
       box.dataset.id = res.id;
-      document.getElementById("cobResultadoLink").textContent = res.fatura_url || "";
-      document.getElementById("cobResultadoLink").href = res.fatura_url || "#";
+      const nova = cobrancas.find((x) => x.id === res.id);
+      const link = nova ? linkPagamento(nova) : res.fatura_url || "";
+      document.getElementById("cobResultadoLink").textContent = link;
+      document.getElementById("cobResultadoLink").href = link || "#";
       document.getElementById("cobNova").classList.remove("hidden");
       if (corpo.lead_id && window.CRM2 && window.CRM2.registrarAtividade) {
         window.CRM2.registrarAtividade(corpo.lead_id, "mensagem", "Cobrança do setup gerada no Asaas (R$ 200, recorrente).").catch(console.error);
@@ -226,7 +232,7 @@ window.CobrancasSetup = (function () {
     if (!c) return;
     const acao = btn.dataset.cob;
     if (acao === "mensagem") return copiar(btn, await mensagemPronta(c));
-    if (acao === "link") return copiar(btn, c.fatura_url || "");
+    if (acao === "link") return copiar(btn, linkPagamento(c));
     if (acao === "cancelar" && !confirm(`Cancelar a cobrança de ${c.nome}? A assinatura é apagada no Asaas e o link deixa de funcionar.`)) return;
     const original = btn.textContent;
     btn.disabled = true;

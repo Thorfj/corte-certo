@@ -131,6 +131,9 @@ Deno.serve(async (req: Request) => {
               cpfCnpj,
               email,
               mobilePhone: whatsapp || undefined,
+              // o cliente paga pela página do Barbozap: sem e-mails/SMS do
+              // Asaas com o link da fatura deles
+              notificationDisabled: true,
             }),
           });
           customerId = novo.id;

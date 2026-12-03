@@ -145,7 +145,7 @@ Deno.serve(async (req: Request) => {
             value: VALOR_PLANO,
             cycle: "MONTHLY",
             nextDueDate: hojeSP(DIAS_PARA_PAGAR),
-            description: "Barbozap — plano mensal",
+            description: "Mensalidade Barbozap",
             externalReference: ref,
           }),
         });
@@ -163,7 +163,8 @@ Deno.serve(async (req: Request) => {
             billingType: forma === "cartao" ? "CREDIT_CARD" : "UNDEFINED",
             value: VALOR_SETUP + VALOR_PLANO,
             dueDate: primeira.dueDate,
-            description: `Barbozap — setup (R$ ${VALOR_SETUP}) + 1º mês do plano (R$ ${VALOR_PLANO})`,
+            // o que o cliente vê na página de pagamento
+            description: "Setup Barbozap",
           }),
         });
 

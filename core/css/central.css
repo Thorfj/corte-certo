@@ -1941,3 +1941,117 @@ button {
   margin-left: auto;
   color: #b3261e;
 }
+
+/* ---------- CRM 2.0 ---------- */
+.wrap-largo {
+  max-width: 1440px;
+}
+.c2-sub {
+  font-size: 16px;
+  font-weight: 400;
+}
+.c2-hoje {
+  margin: 0 0 20px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #f0dfb0;
+  background: #fff8e6;
+}
+.c2-hoje-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+.c2-hoje-lista .lead-card {
+  margin: 0;
+  cursor: pointer;
+}
+#c2Kanban .kanban-column {
+  min-width: 210px;
+}
+.c2-qtd {
+  font-size: 12px;
+}
+.c2-card-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.c2-tag {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(28, 28, 26, 0.06);
+  color: var(--text-secondary);
+}
+.c2-tag.c2-atrasado {
+  background: #fde8e6;
+  color: #b3261e;
+}
+.c2-tag.c2-hoje-tag {
+  background: #fff1cc;
+  color: #8a5a00;
+}
+.c2-duplicado {
+  margin: -6px 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff8e6;
+  border: 1px solid #f0dfb0;
+  font-size: 13px;
+}
+.c2-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.c2-acoes .ds-excluir {
+  margin-right: auto;
+  margin-left: 0;
+}
+.c2-historico {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.c2-nova-ativ {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.c2-nova-ativ input {
+  flex: 1 1 220px;
+}
+.c2-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.c2-timeline li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f6f6f4;
+}
+.c2-tl-topo {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.c2-tl-texto {
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+#c2Modal .field-row {
+  flex-wrap: wrap;
+}
+#c2Modal .field-row .field {
+  min-width: 170px;
+}

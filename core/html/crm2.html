@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CRM 2.0 — Barbozap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/central.css?v=20261203c">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="topbar-brand"><a class="os-voltar" href="index.html" aria-label="Voltar para o início do Core"><span class="badge">BZ</span></a> CRM 2.0</div>
+    <div class="topbar-status" id="topbarStatus"></div>
+  </header>
+
+  <main class="wrap wrap-largo">
+    <div class="page-header">
+      <h1>CRM 2.0 <span class="text-secondary c2-sub">· prospecção ativa</span></h1>
+      <span class="os-link-acoes">
+        <a class="btn" href="dossie.html">Dossiê</a>
+        <a class="btn" href="index.html">← Início do Core</a>
+      </span>
+    </div>
+
+    <div class="report-head resp-topo">
+      <p class="text-secondary" id="c2Info">Carregando...</p>
+      <div class="os-filtros">
+        <input type="search" id="c2Busca" class="toolbar-input" placeholder="Buscar barbearia, contato, bairro..." aria-label="Buscar">
+        <select id="c2FiltroResp" class="toolbar-input os-select" aria-label="Filtrar por responsável">
+          <option value="">Todos os responsáveis</option>
+        </select>
+        <select id="c2FiltroOrigem" class="toolbar-input os-select" aria-label="Filtrar por origem">
+          <option value="">Todas as origens</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="c2Novo">+ Novo lead</button>
+      </div>
+    </div>
+    <p class="text-secondary os-dica">Funil da prospecção direta (visitas, ligações, Instagram, indicações). A prospecção automática por WhatsApp continua na Central de Aquisição. Arraste os cartões entre as colunas para mudar a etapa; clique num cartão para abrir a ficha e registrar o que aconteceu.</p>
+
+    <section class="c2-hoje hidden" id="c2Hoje">
+      <p class="os-grupo-titulo">Para hoje <span class="tab-qtd" id="c2HojeQtd"></span></p>
+      <div class="c2-hoje-lista" id="c2HojeLista"></div>
+    </section>
+
+    <div id="c2Kanban" class="kanban"></div>
+  </main>
+
+  <!-- ficha do lead -->
+  <div class="modal-overlay hidden" id="c2Modal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <p class="modal-title" id="c2ModalTitulo">Novo lead</p>
+        <button type="button" class="modal-close" data-fechar>&times;</button>
+      </div>
+      <form id="c2Form">
+        <div class="field-row">
+          <div class="field"><label for="c2Barbearia">Barbearia *</label><input id="c2Barbearia" name="barbearia" required maxlength="160"></div>
+          <div class="field"><label for="c2Contato">Contato (dono/gerente)</label><input id="c2Contato" name="contato" maxlength="120"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="c2Whatsapp">WhatsApp</label><input id="c2Whatsapp" name="whatsapp" inputmode="tel" placeholder="(41) 99999-0000"></div>
+          <div class="field"><label for="c2Instagram">Instagram</label><input id="c2Instagram" name="instagram" maxlength="80" placeholder="@barbearia"></div>
+        </div>
+        <p class="c2-duplicado hidden" id="c2Duplicado"></p>
+        <div class="field-row">
+          <div class="field"><label for="c2Cidade">Cidade</label><input id="c2Cidade" name="cidade" maxlength="80"></div>
+          <div class="field"><label for="c2Bairro">Bairro</label><input id="c2Bairro" name="bairro" maxlength="80"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="c2Origem">Origem</label><select id="c2Origem" name="origem"></select></div>
+          <div class="field"><label for="c2Etapa">Etapa</label><select id="c2Etapa" name="etapa"></select></div>
+          <div class="field"><label for="c2Responsavel">Responsável</label><select id="c2Responsavel" name="responsavel_id"></select></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="c2ProximoPasso">Próximo passo</label><input id="c2ProximoPasso" name="proximo_passo" maxlength="200" placeholder="Ex.: voltar na quinta para a demonstração"></div>
+          <div class="field"><label for="c2ProximoContato">Data do próximo contato</label><input type="date" id="c2ProximoContato" name="proximo_contato"></div>
+        </div>
+        <div class="field hidden" id="c2MotivoCampo"><label for="c2Motivo">Motivo da perda</label><input id="c2Motivo" name="motivo_perda" maxlength="200"></div>
+        <div class="field"><label for="c2Notas">Notas</label><textarea id="c2Notas" name="notas" rows="3" maxlength="5000"></textarea></div>
+        <p class="modal-error" id="c2Erro"></p>
+        <div class="c2-acoes">
+          <button type="button" class="btn ds-excluir hidden" id="c2Excluir">Excluir</button>
+          <a class="btn hidden" id="c2AbrirWhats" target="_blank" rel="noopener">Abrir WhatsApp</a>
+          <button type="button" class="btn hidden" id="c2CopiarCobranca" title="Copia a mensagem pronta de cobrança do setup (Dossiê)">Copiar cobrança do setup</button>
+          <button type="submit" class="btn btn-primary" id="c2Salvar">Salvar</button>
+        </div>
+      </form>
+
+      <section class="c2-historico hidden" id="c2Historico">
+        <p class="os-grupo-titulo">Histórico</p>
+        <form class="c2-nova-ativ" id="c2AtivForm">
+          <select id="c2AtivTipo" class="toolbar-input os-select" aria-label="Tipo">
+            <option value="nota">Nota</option>
+            <option value="visita">Visita</option>
+            <option value="ligacao">Ligação</option>
+            <option value="mensagem">Mensagem</option>
+            <option value="reuniao">Reunião / demonstração</option>
+          </select>
+          <input id="c2AtivTexto" class="toolbar-input" maxlength="2000" placeholder="O que aconteceu?" required>
+          <button type="submit" class="btn">Registrar</button>
+        </form>
+        <ul class="c2-timeline" id="c2Timeline"></ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- Tela de acesso negado (aparece se o usuário não estiver em equipe_interna) -->
+  <div class="access-denied hidden" id="accessDenied">
+    <div class="access-denied-card">
+      <h2>Acesso restrito</h2>
+      <p>Esta área é só para a equipe do Barbozap.</p>
+      <a class="btn btn-primary" href="login-interno.html?volta=crm2.html" style="margin-top:18px;justify-content:center">Ir para o login</a>
+    </div>
+  </div>
+
+  <script src="../js/crm2.js?v=20261203"></script>
+</body>
+
+</html>

@@ -2118,3 +2118,52 @@ body.embed-relatorios {
 .c2-tag-inativa { margin-left: 4px; font-size: 9px; }
 body.central-inativa .topbar-brand .badge { filter: grayscale(1); opacity: 0.7; }
 body.embed-relatorios .central-inativa-aviso { display: none; }
+
+/* ---------- CRM 2.0 › Operacional › Cobranças do setup ---------- */
+.cob-form,
+.cob-resultado {
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--line, #e2ddd2);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+.cob-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.cob-campos label,
+.os-cobranca-rotulo {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cob-campos .toolbar-input,
+.os-cobranca {
+  width: 100%;
+  font-weight: 400;
+}
+.cob-dica { margin: 10px 0 0; font-size: 12px; }
+.cob-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+.cob-resultado { display: grid; gap: 6px; border-color: #b7d9c7; }
+.cob-resultado a { word-break: break-all; font-size: 13px; }
+.cob-resultado .cob-botoes { justify-content: flex-start; }
+.cob-ver-canceladas { font-size: 12px; display: flex; gap: 6px; align-items: center; }
+.cob-tabela { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cob-tabela th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, #7a7366); padding: 8px; }
+.cob-tabela td { padding: 10px 8px; border-top: 1px solid var(--line, #e2ddd2); vertical-align: top; }
+.cob-tabela .lt-sub { display: block; }
+.cob-acoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.cob-cancelar { color: #a33; }
+.cob-status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(0,0,0,.06); }
+.cob-status.cob-aguardando { background: #fff3d6; color: #8a6100; }
+.cob-status.cob-pago { background: #dff3e7; color: #17603e; }
+.cob-status.cob-vinculado { background: #e3eefc; color: #1f4f8a; }
+.cob-status.cob-cancelado { color: var(--muted, #7a7366); }
+.os-assinatura { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 8px; font-size: 13px; }
+.os-assinatura .os-cobranca-rotulo { flex: 1 1 280px; }
+.os-assinatura-ok { color: #17603e; }
+.os-assinatura-falta { color: #8a6100; }
+.cob-proxima { margin-top: 32px; }

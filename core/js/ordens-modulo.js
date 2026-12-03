@@ -44,6 +44,8 @@ window.OrdensServico = (function () {
 
   async function carregarOrdens() {
     const info = document.getElementById("ordensInfo");
+    // as cobranças do setup aparecem no card da ordem (para ligar no "Liberar acesso")
+    if (window.CobrancasSetup) await window.CobrancasSetup.carregar();
     const { data, error } = await supabaseCentral
       .from("pedidos_setup")
       .select("*")
@@ -104,18 +106,60 @@ window.OrdensServico = (function () {
       .join("")}</div>`;
   }
 
+  // ---------- cobrança do setup ligada à ordem ----------
+  const digitos = (v) => String(v ?? "").replace(/\D/g, "");
+  function cobrancas() {
+    return window.CobrancasSetup ? window.CobrancasSetup.lista() : [];
+  }
+  // a cobrança paga desta ordem: mesmo CPF/CNPJ, senão mesmo e-mail
+  function cobrancaSugerida(o, livres) {
+    const doc = digitos(o.cnpj);
+    const email = String(o.email || "").trim().toLowerCase();
+    return (
+      (doc && livres.find((c) => c.cpf_cnpj === doc)) ||
+      livres.find((c) => c.email === email) ||
+      null
+    );
+  }
+  function seletorCobranca(o) {
+    const livres = cobrancas().filter((c) => c.status === "pago" && !c.barbearia_id);
+    const sugerida = cobrancaSugerida(o, livres);
+    const fmt = window.CobrancasSetup ? window.CobrancasSetup.formatarDoc : (d) => d;
+    return `<label class="os-cobranca-rotulo">Cobrança do setup (paga)
+      <select class="os-cobranca toolbar-input" data-id="${esc(o.id)}">
+        <option value="">Nenhuma: liberar sem ligar a assinatura</option>
+        ${livres
+          .map(
+            (c) =>
+              `<option value="${esc(c.id)}"${sugerida && sugerida.id === c.id ? " selected" : ""}>${esc(c.nome)} · ${esc(fmt(c.cpf_cnpj))} · ${esc(c.email)}</option>`,
+          )
+          .join("")}
+      </select>
+    </label>`;
+  }
+
   // Liberar acesso: cria a conta do cliente e manda o e-mail para ele criar a senha
   function acessoOrdem(o) {
     if (o.barbearia_id) {
+      const ligada = cobrancas().find((c) => c.pedido_id === o.id || c.barbearia_id === o.barbearia_id);
+      const livres = cobrancas().filter((c) => c.status === "pago" && !c.barbearia_id);
+      const assinatura = ligada
+        ? `<span class="os-assinatura-ok">💳 Assinatura ligada: R$ 67/mês no cartão do cliente, 2ª cobrança 30 dias depois da liberação.</span>`
+        : livres.length
+          ? `<span class="os-assinatura-falta">Sem assinatura ligada.</span>${seletorCobranca(o)}
+             <button type="button" class="btn os-acesso-btn" data-acao="vincular" data-id="${esc(o.id)}">Ligar cobrança</button>`
+          : `<span class="os-assinatura-falta">Sem assinatura ligada.</span>`;
       return `<div class="os-acesso os-acesso-ok">
         <span>✅ Acesso liberado em ${esc(formatarDataHora(o.liberado_em))} · barbearia #${esc(o.barbearia_id)}. O cliente recebeu o e-mail para criar a senha.</span>
         <button type="button" class="btn os-acesso-btn" data-acao="reenviar" data-id="${esc(o.id)}">Reenviar e-mail</button>
+        <div class="os-assinatura">${assinatura}</div>
       </div>`;
     }
     if (o.status === "cancelado") return "";
     return `<div class="os-acesso">
-      <span>Quando o setup estiver pronto, libere o acesso: a conta é criada com os dados abaixo, o 1º mês (30 dias) começa a contar e o cliente recebe um e-mail em <strong>${esc(o.email)}</strong> para criar a senha.</span>
+      <span>Quando o setup estiver pronto, libere o acesso: a conta é criada com os dados abaixo, o 1º mês (30 dias) começa a contar e o cliente recebe um e-mail em <strong>${esc(o.email)}</strong> para criar a senha. Com a cobrança do setup escolhida, a mensalidade de R$ 67 passa a vencer 30 dias depois da liberação, no cartão dele.</span>
       <button type="button" class="btn btn-primary os-acesso-btn" data-acao="liberar" data-id="${esc(o.id)}">Liberar acesso</button>
+      <div class="os-assinatura">${seletorCobranca(o)}</div>
     </div>`;
   }
 
@@ -124,18 +168,30 @@ window.OrdensServico = (function () {
     const acao = btn.dataset.acao;
     const ordem = ordensCache.find((o) => o.id === id);
     if (!ordem) return;
+    const sel = btn.closest(".os-acesso").querySelector(".os-cobranca");
+    const cobrancaId = sel && sel.value ? Number(sel.value) : null;
+    const cob = cobrancaId ? cobrancas().find((c) => c.id === cobrancaId) : null;
+    if (acao === "vincular" && !cobrancaId) {
+      alert("Escolha a cobrança do setup paga para ligar a esta barbearia.");
+      return;
+    }
     const pergunta =
       acao === "liberar"
-        ? `Liberar o acesso de ${ordem.barbearia}?\n\nA conta é criada agora, os 30 dias inclusos começam a contar e o cliente recebe o e-mail em ${ordem.email} para criar a senha.`
-        : `Reenviar o e-mail de primeiro acesso para ${ordem.email}?`;
+        ? `Liberar o acesso de ${ordem.barbearia}?\n\nA conta é criada agora, os 30 dias inclusos começam a contar e o cliente recebe o e-mail em ${ordem.email} para criar a senha.\n\n` +
+          (cob
+            ? `Assinatura: a cobrança paga de ${cob.nome} fica ligada a esta barbearia e a 2ª cobrança (R$ 67) vence daqui a 30 dias.`
+            : "ATENÇÃO: nenhuma cobrança do setup escolhida. A barbearia fica sem assinatura (o cliente teria que assinar pelo CRM).")
+        : acao === "vincular"
+          ? `Ligar a cobrança paga de ${cob ? cob.nome : ""} à barbearia #${ordem.barbearia_id}?\n\nA 2ª cobrança (R$ 67) passa a vencer daqui a 30 dias.`
+          : `Reenviar o e-mail de primeiro acesso para ${ordem.email}?`;
     if (!confirm(pergunta)) return;
 
     const original = btn.textContent;
     btn.disabled = true;
-    btn.textContent = acao === "liberar" ? "Liberando..." : "Enviando...";
+    btn.textContent = acao === "liberar" ? "Liberando..." : acao === "vincular" ? "Ligando..." : "Enviando...";
     try {
       const { data, error } = await supabaseCentral.functions.invoke("liberar-acesso", {
-        body: { pedido_id: id, acao },
+        body: { pedido_id: id, acao, cobranca_id: acao === "reenviar" ? null : cobrancaId },
       });
       let msg = data && data.error;
       if (error) {
@@ -146,8 +202,10 @@ window.OrdensServico = (function () {
         }
       }
       if (msg) throw new Error(msg);
-      if (acao === "liberar") {
-        alert(`Acesso liberado! ${ordem.email} vai receber o e-mail para criar a senha.`);
+      if (acao === "liberar" || acao === "vincular") {
+        if (data && data.aviso) alert(data.aviso);
+        else if (acao === "liberar") alert(`Acesso liberado! ${ordem.email} vai receber o e-mail para criar a senha.` + (data && data.vinculada ? "\n\nAssinatura ligada: a 2ª cobrança vence daqui a 30 dias." : ""));
+        else alert("Cobrança ligada. A 2ª cobrança vence daqui a 30 dias.");
         await carregarOrdens();
       } else {
         btn.textContent = "E-mail reenviado!";

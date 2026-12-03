@@ -112,7 +112,23 @@ Deno.serve(async (req: Request) => {
     // a barbearia existir) são só registradas aqui e respondidas com 200, senão
     // o Asaas reenviaria o evento e poderia pausar a fila de webhooks inteira.
     let ignorado: string | null = null;
-    if (body.payment?.id && !body.payment.subscription) {
+
+    // Cobrança do setup (externalReference "setup:<id>", criada pelo Core
+    // antes de a barbearia existir): registra em cobrancas_setup. Enquanto
+    // o acesso não foi liberado, não há barbearia para atualizar.
+    const cobrancaSetupId = idCobrancaSetup(
+      body.payment?.externalReference ?? body.subscription?.externalReference,
+    );
+    if (cobrancaSetupId) {
+      const vinculada = await registrarCobrancaSetup(cobrancaSetupId, body);
+      if (!vinculada) {
+        ignorado = "cobrança do setup registrada (aguardando liberação do acesso)";
+      }
+    }
+
+    if (ignorado) {
+      // nada a fazer na barbearia
+    } else if (body.payment?.id && !body.payment.subscription) {
       ignorado = "cobrança avulsa (fora da assinatura): ignorada";
     } else if (body.payment?.id) {
       await processarCobranca(body);
@@ -121,7 +137,7 @@ Deno.serve(async (req: Request) => {
     /*
      * Eventos relacionados a assinaturas.
      */
-    if (body.subscription?.id) {
+    if (body.subscription?.id && !ignorado) {
       await processarAssinatura(body);
     }
 
@@ -168,10 +184,67 @@ Deno.serve(async (req: Request) => {
   }
 });
 
+function idCobrancaSetup(externalReference: unknown): number | null {
+  const m = /^setup:(\d+)$/.exec(String(externalReference ?? ""));
+  return m ? Number(m[1]) : null;
+}
+
+/*
+ * Atualiza a cobrança do setup. Devolve true se ela já está ligada a uma
+ * barbearia (aí o evento segue o fluxo normal da assinatura).
+ */
+async function registrarCobrancaSetup(
+  id: number,
+  body: Record<string, any>,
+): Promise<boolean> {
+  const { data: cob, error } = await supabase
+    .from("cobrancas_setup")
+    .select("id, status, barbearia_id, asaas_payment_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!cob) return false;
+
+  const payment = body.payment;
+  // só a 1ª fatura (a de R$ 200) interessa aqui
+  if (payment?.id && (!cob.asaas_payment_id || cob.asaas_payment_id === payment.id)) {
+    const dados: Record<string, unknown> = {
+      asaas_payment_id: payment.id,
+      asaas_status: payment.status ?? null,
+      atualizado_em: new Date().toISOString(),
+    };
+    if (payment.invoiceUrl) dados.fatura_url = payment.invoiceUrl;
+    if (["RECEIVED", "CONFIRMED"].includes(payment.status)) {
+      dados.pagamento = payment;
+      dados.pago_em =
+        payment.paymentDate ?? payment.clientPaymentDate ?? payment.confirmedDate ??
+        new Date().toISOString();
+      if (cob.status === "aguardando") dados.status = "pago";
+    }
+    const { error: updErr } = await supabase
+      .from("cobrancas_setup")
+      .update(dados)
+      .eq("id", id);
+    if (updErr) throw updErr;
+  }
+
+  return Boolean(cob.barbearia_id);
+}
+
 async function localizarBarbearia(
   externalReference: unknown,
   customerId: unknown,
 ): Promise<number> {
+  const setupId = idCobrancaSetup(externalReference);
+  if (setupId) {
+    const { data } = await supabase
+      .from("cobrancas_setup")
+      .select("barbearia_id")
+      .eq("id", setupId)
+      .maybeSingle();
+    if (data?.barbearia_id) return data.barbearia_id;
+  }
+
   if (externalReference) {
     const parsedId = Number(externalReference);
 
@@ -213,6 +286,20 @@ async function processarCobranca(
   body: Record<string, any>,
 ): Promise<void> {
   const payment = body.payment;
+
+  // Cobrança apagada no Asaas (ex.: o "Liberar acesso" apaga a fatura do mês
+  // seguinte para mudar a data): sai do histórico, senão viraria "não pagante"
+  // 7 dias depois do vencimento antigo.
+  if (body.event === "PAYMENT_DELETED" || payment.deleted === true) {
+    const { error: delError } = await supabase
+      .from("asaas")
+      .delete()
+      .eq("asaas_payment_id", payment.id);
+    if (delError) throw delError;
+    const { error: stError } = await supabase.rpc("atualizar_status_pagantes");
+    if (stError) throw stError;
+    return;
+  }
 
   const barbeariaId = await localizarBarbearia(
     payment.externalReference,

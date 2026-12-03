@@ -387,26 +387,18 @@ async function carregarHistorico(leadId) {
     : '<li class="text-secondary">Nada registrado ainda.</li>';
 }
 
-async function copiarCobranca(botao) {
-  const original = botao.textContent;
-  const { data } = await supabaseCentral
-    .from("dossie_itens")
-    .select("conteudo, link, titulo");
-  const msg = (data || []).find((i) => /mensagem pronta.*cobrar/i.test(i.titulo) && i.conteudo);
-  const link = (data || []).find((i) => /link de pagamento/i.test(i.titulo) && i.link);
-  const texto = msg ? msg.conteudo : link ? link.link : null;
-  if (!texto) {
-    alert('Não achei a cobrança do setup no Dossiê (item "Mensagem pronta: cobrar o setup").');
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(texto);
-    botao.textContent = "Copiado!";
-    if (leadAberto) await registrarAtividade(leadAberto.id, "mensagem", "Cobrança do setup copiada para enviar.");
-  } catch {
-    botao.textContent = "Não deu para copiar";
-  }
-  setTimeout(() => (botao.textContent = original), 1500);
+// Gera a cobrança do setup (R$ 200 no cartão + R$ 67/mês recorrente) com os dados do lead:
+// abre o formulário de cobrança em Operacional já preenchido.
+function gerarCobranca() {
+  if (!leadAberto || !window.CobrancasSetup) return;
+  const lead = leadAberto;
+  fecharFicha();
+  abrirSecao("operacional");
+  window.CobrancasSetup.abrirForm({
+    nome: lead.contato || lead.barbearia,
+    whatsapp: lead.whatsapp,
+    lead_id: lead.id,
+  });
 }
 
 // ---------- seções: Aquisição / Operacional / Relatórios ----------
@@ -433,6 +425,7 @@ window.CRM2 = {
   ORIGENS,
   nomeResponsavel,
   esc,
+  registrarAtividade,
 };
 
 // ---------- eventos ----------
@@ -455,7 +448,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("c2Form").addEventListener("input", atualizarCamposDependentes);
   document.getElementById("c2Whatsapp").addEventListener("blur", () => checarDuplicado().catch(console.error));
   document.getElementById("c2Excluir").addEventListener("click", excluirLead);
-  document.getElementById("c2CopiarCobranca").addEventListener("click", (e) => copiarCobranca(e.currentTarget));
+  document.getElementById("c2CopiarCobranca").addEventListener("click", gerarCobranca);
   document.querySelector("#c2Modal [data-fechar]").addEventListener("click", fecharFicha);
   document.getElementById("c2Modal").addEventListener("click", (e) => {
     if (e.target.id === "c2Modal") fecharFicha();
@@ -517,8 +510,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       await carregarEquipe();
       await Promise.all([
         carregarLeads(),
-        // ordens carregam já, para o contador de novas aparecer no menu Operacional
-        window.OrdensServico.iniciar(supabaseCentral).catch((err) => {
+        // ordens (e cobranças do setup) carregam já, para o contador de novas aparecer no menu Operacional
+        window.CobrancasSetup.iniciar(supabaseCentral).then(() => window.OrdensServico.iniciar(supabaseCentral)).catch((err) => {
           console.error(err);
           document.getElementById("ordensInfo").textContent = "Falha ao carregar as ordens: " + (err.message || err);
         }),

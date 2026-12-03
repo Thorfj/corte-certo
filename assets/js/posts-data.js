@@ -12,6 +12,18 @@
 
 const BLOG_POSTS = [
   {
+    slug: "agenda-janeiro-barbearia",
+    image: "/assets/img/blog/agenda-janeiro-barbearia",
+    title: "Janeiro chegou: como encher a agenda no mês mais fraco do ano",
+    excerpt:
+      "Depois da correria de dezembro, a agenda esvazia. Veja por que janeiro cai e o que fazer ainda em dezembro pra não passar o mês olhando pra cadeira vazia.",
+    category: "agendamento",
+    categoryLabel: "Agendamento",
+    date: "03 dez 2026",
+    readTime: "3 min",
+    featured: false,
+  },
+  {
     slug: "reajuste-preco-corte",
     image: "/assets/img/blog/reajuste-preco-corte",
     title: "Reajuste de preço: quando e como aumentar o corte sem perder cliente",

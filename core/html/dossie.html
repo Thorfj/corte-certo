@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dossiê — Barbozap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/central.css?v=20261203b">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="topbar-brand"><a class="os-voltar" href="index.html" aria-label="Voltar para o início do Core"><span class="badge">BZ</span></a> Dossiê</div>
+    <div class="topbar-status" id="topbarStatus"></div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-header">
+      <h1>Dossiê do Barbozap</h1>
+      <a class="btn" href="index.html">← Início do Core</a>
+    </div>
+
+    <div class="report-head resp-topo">
+      <p class="text-secondary" id="dsInfo">Carregando...</p>
+      <div class="os-filtros">
+        <input type="search" id="dsBusca" class="toolbar-input" placeholder="Buscar no dossiê" aria-label="Buscar no dossiê">
+        <button type="button" class="btn btn-primary" id="dsNovo">+ Novo item</button>
+      </div>
+    </div>
+    <p class="text-secondary os-dica">Links, regras, processos e contatos da operação. Tudo aqui fica guardado no banco e só a equipe interna vê. Clique em "Editar" para mudar qualquer item.</p>
+    <nav class="ds-indice" id="dsIndice" aria-label="Seções"></nav>
+    <div id="dsLista"></div>
+  </main>
+
+  <!-- Tela de acesso negado (aparece se o usuário não estiver em equipe_interna) -->
+  <div class="access-denied hidden" id="accessDenied">
+    <div class="access-denied-card">
+      <h2>Acesso restrito</h2>
+      <p>Esta área é só para a equipe do Barbozap.</p>
+      <a class="btn btn-primary" href="login-interno.html?volta=dossie.html" style="margin-top:18px;justify-content:center">Ir para o login</a>
+    </div>
+  </div>
+
+  <script src="../js/dossie.js?v=20261203"></script>
+</body>
+
+</html>

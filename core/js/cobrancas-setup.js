@@ -96,6 +96,13 @@ window.CobrancasSetup = (function () {
     setTimeout(() => (btn.textContent = original), 1500);
   }
 
+  // mensagem do formulário do setup (a mesma que o n8n manda sozinho depois do pagamento)
+  const MENSAGEM_FORMULARIO =
+    "Oi! Pagamento do setup confirmado, obrigado 🙌\n\n" +
+    "Para eu configurar o Barbozap da sua barbearia, preencha este formulário (leva uns 5 minutos):\n" +
+    "https://barbozap.com.br/cadastro-setup/" +
+    "\n\nSe tiver a tabela de preços em foto, pode mandar por lá mesmo.";
+
   // ---------- dados ----------
   async function carregar() {
     if (!cliente) return cobrancas;
@@ -121,8 +128,10 @@ window.CobrancasSetup = (function () {
     const visiveis = cobrancas.filter((c) => mostrarCanceladas || c.status !== "cancelado");
     const aguardando = cobrancas.filter((c) => c.status === "aguardando").length;
     const pagas = cobrancas.filter((c) => c.status === "pago").length;
+    const semFormulario = cobrancas.filter((c) => c.formulario_erro && !c.formulario_enviado_em).length;
     document.getElementById("cobInfo").textContent = cobrancas.length
-      ? `${aguardando} aguardando pagamento · ${pagas} ${pagas === 1 ? "paga esperando" : "pagas esperando"} o "Liberar acesso".`
+      ? `${aguardando} aguardando pagamento · ${pagas} ${pagas === 1 ? "paga esperando" : "pagas esperando"} o "Liberar acesso".` +
+        (semFormulario ? ` ⚠ ${semFormulario} com formulário NÃO enviado.` : "")
       : "Nenhuma cobrança gerada ainda.";
     if (!visiveis.length) {
       lista.innerHTML = "";
@@ -145,6 +154,8 @@ window.CobrancasSetup = (function () {
                 }${
                   c.formulario_enviado_em
                     ? `<span class="lt-sub">formulário enviado ${esc(dataCurta(c.formulario_enviado_em))}</span>`
+                    : c.formulario_erro
+                      ? `<span class="lt-sub cob-form-erro">⚠ Formulário NÃO enviado: ${esc(c.formulario_erro)}</span>`
                     : c.status === "pago"
                       ? `<span class="lt-sub">formulário: envio automático em até 2 min</span>`
                       : ""
@@ -157,9 +168,17 @@ window.CobrancasSetup = (function () {
                          <button type="button" class="btn btn-sm" data-cob="link">Copiar link</button>
                          <button type="button" class="btn btn-sm" data-cob="atualizar" title="Confere no Asaas se já foi paga">Conferir</button>
                          <button type="button" class="btn btn-sm cob-cancelar" data-cob="cancelar">Cancelar</button>`
-                      : c.fatura_url
-                        ? `<a class="btn btn-sm" href="${esc(c.fatura_url)}" target="_blank" rel="noopener" title="Fatura no Asaas">Ver no Asaas</a>`
-                        : ""
+                      : `${
+                          c.formulario_erro && !c.formulario_enviado_em
+                            ? `<button type="button" class="btn btn-sm" data-cob="form-reenviar" title="O envio automático tenta de novo em até 2 min">Tentar de novo</button>
+                               <button type="button" class="btn btn-sm" data-cob="form-msg">Copiar msg do formulário</button>
+                               <button type="button" class="btn btn-sm" data-cob="form-manual">Já mandei na mão</button>`
+                            : ""
+                        }${
+                          c.fatura_url
+                            ? `<a class="btn btn-sm" href="${esc(c.fatura_url)}" target="_blank" rel="noopener" title="Fatura no Asaas">Ver no Asaas</a>`
+                            : ""
+                        }`
                   }
                 </div></td>
               </tr>`,
@@ -251,6 +270,20 @@ window.CobrancasSetup = (function () {
     const acao = btn.dataset.cob;
     if (acao === "mensagem") return copiar(btn, await mensagemPronta(c));
     if (acao === "link") return copiar(btn, linkPagamento(c));
+    if (acao === "form-msg") return copiar(btn, MENSAGEM_FORMULARIO);
+    if (acao === "form-reenviar" || acao === "form-manual") {
+      btn.disabled = true;
+      const { error } = await cliente.rpc("formulario_setup_acao", {
+        p_id: c.id,
+        p_acao: acao === "form-reenviar" ? "reenviar" : "manual",
+      });
+      if (error) {
+        alert("Não foi possível: " + error.message);
+        btn.disabled = false;
+        return;
+      }
+      return carregar();
+    }
     if (acao === "cancelar" && !confirm(`Cancelar a cobrança de ${c.nome}? A assinatura é apagada no Asaas e o link deixa de funcionar.`)) return;
     const original = btn.textContent;
     btn.disabled = true;

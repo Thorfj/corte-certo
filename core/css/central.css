@@ -2162,6 +2162,7 @@ body.embed-relatorios .central-inativa-aviso { display: none; }
 .cob-status.cob-pago { background: #dff3e7; color: #17603e; }
 .cob-status.cob-vinculado { background: #e3eefc; color: #1f4f8a; }
 .cob-status.cob-cancelado { color: var(--muted, #7a7366); }
+.cob-tabela .lt-sub.cob-form-erro { color: #b3261e; font-weight: 600; }
 .os-assinatura { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 8px; font-size: 13px; }
 .os-assinatura .os-cobranca-rotulo { flex: 1 1 280px; }
 .os-assinatura-ok { color: #17603e; }

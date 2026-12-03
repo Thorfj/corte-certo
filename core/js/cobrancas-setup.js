@@ -142,6 +142,12 @@ window.CobrancasSetup = (function () {
                 <td>${c.forma === "cartao_pix" ? "Cartão ou Pix" : "Cartão (recorrente)"}</td>
                 <td><span class="cob-status cob-${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span>${
                   c.pago_em ? `<span class="lt-sub">paga em ${esc(dataCurta(c.pago_em))}</span>` : ""
+                }${
+                  c.formulario_enviado_em
+                    ? `<span class="lt-sub">formulário enviado ${esc(dataCurta(c.formulario_enviado_em))}</span>`
+                    : c.status === "pago"
+                      ? `<span class="lt-sub">formulário: envio automático em até 2 min</span>`
+                      : ""
                 }${c.barbearia_id ? `<span class="lt-sub">barbearia #${esc(c.barbearia_id)}</span>` : ""}</td>
                 <td>${esc(dataCurta(c.criado_em))}</td>
                 <td><div class="cob-acoes">

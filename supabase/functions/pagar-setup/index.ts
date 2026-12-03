@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: cob } = await admin
     .from("cobrancas_setup")
-    .select("id, nome, email, whatsapp, cpf_cnpj, valor, status, forma, tentativas, asaas_subscription_id, asaas_payment_id")
+    .select("id, nome, email, whatsapp, cpf_cnpj, cep, numero_endereco, valor, status, forma, tentativas, asaas_subscription_id, asaas_payment_id")
     .eq("token", token)
     .maybeSingle();
   if (!cob || cob.status === "cancelado") return json({ error: "Link de pagamento inválido ou cancelado." }, 404);
@@ -83,6 +83,9 @@ Deno.serve(async (req: Request) => {
       email: cob.email,
       telefone: cob.whatsapp,
       cpf_cnpj: cob.cpf_cnpj,
+      // CEP e número informados pela equipe: a página já vem preenchida
+      cep: cob.cep ?? "",
+      numero_endereco: cob.numero_endereco ?? "",
       valor: Number(cob.valor),
       pago,
     });
@@ -112,8 +115,8 @@ Deno.serve(async (req: Request) => {
       name: String(t.nome || c.nome || "").trim(),
       email: String(t.email || cob.email || "").trim(),
       cpfCnpj: soDigitos(t.cpfCnpj || cob.cpf_cnpj),
-      postalCode: soDigitos(t.cep),
-      addressNumber: String(t.numeroEndereco || "").trim(),
+      postalCode: soDigitos(t.cep || cob.cep),
+      addressNumber: String(t.numeroEndereco || cob.numero_endereco || "").trim(),
       phone: soDigitos(t.telefone || cob.whatsapp),
     },
   };

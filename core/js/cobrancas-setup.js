@@ -194,12 +194,24 @@ window.CobrancasSetup = (function () {
       cpf_cnpj: soDigitos(form.elements.cpf_cnpj.value),
       email: form.elements.email.value.trim(),
       whatsapp: soDigitos(form.elements.whatsapp.value),
+      cep: soDigitos(form.elements.cep.value),
+      numero_endereco: form.elements.numero_endereco.value.trim(),
       forma: form.elements.forma.value,
       lead_id: Number(form.dataset.leadId) || null,
     };
     if (![11, 14].includes(corpo.cpf_cnpj.length)) {
       alert("Confira o CPF (11 números) ou CNPJ (14 números).");
       form.elements.cpf_cnpj.focus();
+      return;
+    }
+    if (corpo.cep.length !== 8) {
+      alert("Confira o CEP (8 números).");
+      form.elements.cep.focus();
+      return;
+    }
+    if (!corpo.numero_endereco) {
+      alert("Informe o número do endereço.");
+      form.elements.numero_endereco.focus();
       return;
     }
     btn.disabled = true;

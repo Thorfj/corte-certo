@@ -27,3 +27,4 @@ Cada post tem duas versões: `<slug>-1280.jpg` (topo do post) e
 | mensagens-whatsapp-cliente-responde | https://images.unsplash.com/photo-1519500528352-2d1460418d41 |
 | reajuste-preco-corte | https://images.unsplash.com/photo-1592647420148-bfcc177e2117 |
 | agenda-janeiro-barbearia | https://images.unsplash.com/photo-1560066984-138dadb4c035 |
+| barbearia-no-google | https://images.unsplash.com/photo-1600948836101-f9ffda59d250 |

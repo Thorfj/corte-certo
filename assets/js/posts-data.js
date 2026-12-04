@@ -12,6 +12,18 @@
 
 const BLOG_POSTS = [
   {
+    slug: "barbearia-no-google",
+    image: "/assets/img/blog/barbearia-no-google",
+    title: "Barbearia no Google: como aparecer quando alguém procura “barbearia perto de mim”",
+    excerpt:
+      "Quem ainda não te conhece decide pelo perfil do Google em poucos segundos. Veja o que deixar em dia: fotos, horário, avaliações e um link pra agendar.",
+    category: "materiais",
+    categoryLabel: "Materiais",
+    date: "04 dez 2026",
+    readTime: "3 min",
+    featured: false,
+  },
+  {
     slug: "agenda-janeiro-barbearia",
     image: "/assets/img/blog/agenda-janeiro-barbearia",
     title: "Janeiro chegou: como encher a agenda no mês mais fraco do ano",

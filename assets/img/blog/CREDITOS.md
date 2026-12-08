@@ -28,3 +28,4 @@ Cada post tem duas versões: `<slug>-1280.jpg` (topo do post) e
 | reajuste-preco-corte | https://images.unsplash.com/photo-1592647420148-bfcc177e2117 |
 | agenda-janeiro-barbearia | https://images.unsplash.com/photo-1560066984-138dadb4c035 |
 | barbearia-no-google | https://images.unsplash.com/photo-1600948836101-f9ffda59d250 |
+| contratar-barbeiro | https://images.unsplash.com/photo-1622288432450-277d0fef5ed6 |

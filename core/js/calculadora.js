@@ -1,6 +1,9 @@
 const defaults = {
   monthlyPrice: 67.0,
   clients: 10,
+  // setup cobrado de cada cliente novo: entra como receita do mês (com impostos e Asaas da cobrança)
+  directSetupPrice: 200.0,
+  directSetups: 10,
   asaasCost: 2.0,
   taxRate: 6.0,
 };
@@ -206,15 +209,22 @@ function calculate() {
     .filter((cost) => cost.type === "cliente")
     .reduce((total, cost) => total + monthlyAmount(cost, 1), 0);
 
-  const revenue = price * clients;
+  const setupPrice = getNumber("directSetupPrice");
+  const setups = Math.floor(getNumber("directSetups"));
+  const mensalidades = price * clients;
+  const setupRevenue = setupPrice * setups;
+  const revenue = mensalidades + setupRevenue;
   const taxes = revenue * taxRate;
-  const asaasTotal = asaasPerClient * clients;
+  // o Asaas cobra cada mensalidade e cada setup
+  const asaasTotal = asaasPerClient * (clients + setups);
   const listedCosts = fixedCosts + otherPerClient * clients;
 
   const totalCosts = taxes + asaasTotal + listedCosts;
   const netProfit = revenue - totalCosts;
   const margin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
-  const profitPerClient = clients > 0 ? netProfit / clients : 0;
+  // lucro por cliente só das mensalidades (o setup é cobrado uma vez, não todo mês)
+  const lucroSemSetup = mensalidades * (1 - taxRate) - asaasPerClient * clients - listedCosts;
+  const profitPerClient = clients > 0 ? lucroSemSetup / clients : 0;
   const costPerClient = clients > 0 ? totalCosts / clients : fixedCosts;
 
   // ponto de equilíbrio: menor número de clientes com lucro >= 0. Testado cliente a cliente
@@ -232,6 +242,11 @@ function calculate() {
   }
 
   output.revenue.textContent = currency.format(revenue);
+  document.getElementById("revenueTotal2").textContent = currency.format(revenue);
+  document.getElementById("mensalidadesLabel").textContent = `Mensalidades (${clients} × ${currency.format(price)})`;
+  document.getElementById("mensalidadesTotal").textContent = currency.format(mensalidades);
+  document.getElementById("setupDiretoLabel").textContent = `Setups (${setups} × ${currency.format(setupPrice)})`;
+  document.getElementById("setupDiretoTotal").textContent = currency.format(setupRevenue);
   output.taxes.textContent = currency.format(taxes);
   output.asaasTotal.textContent = currency.format(asaasTotal);
   // detalhamento separado: gastos atuais e gastos futuros, cada um com subtotal
@@ -284,7 +299,9 @@ ids.forEach((id) => inputs[id].addEventListener("input", calculate));
 
 document.getElementById("resetButton").addEventListener("click", () => {
   ids.forEach((id) => {
-    inputs[id].value = defaults[id];
+    inputs[id].value = ["monthlyPrice", "directSetupPrice", "asaasCost", "taxRate"].includes(id)
+      ? defaults[id].toFixed(2)
+      : defaults[id];
   });
   renderCosts(defaultCosts);
   saveCosts();
@@ -292,22 +309,22 @@ document.getElementById("resetButton").addEventListener("click", () => {
 });
 
 // ---------- Parceria comercial (aba "Parceria comercial") ----------
-// O parceiro fica com 100% do setup (menos impostos e Asaas da cobrança) e com uma % do
-// lucro recorrente que sobe junto com o lucro: 0% com lucro zero até a % máxima quando o
-// número de clientes chega na meta (ex.: 50% com 480 clientes ativos). A subida é contínua de propósito: com faixas
-// fixas, ao trocar de faixa o seu ganho poderia cair; assim ele só cresce até a meta.
-// Mensalidade, impostos, Asaas, clientes atuais e custos vêm da aba Operação direta.
-const setupDefaults = { setupPrice: 200.0, setupsPerMonth: 10, partnerMaxPct: 50, partnerTarget: 480 };
+// Projeção só de janeiro a março de 2027. Em cada mês, os primeiros setups (ex.: 5) ficam com o
+// parceiro comercial, já descontados os impostos e o Asaas da cobrança. Os demais setups e todas as
+// mensalidades ficam com a empresa, que paga sozinha os custos da operação: o parceiro não entra
+// nos gastos nem no lucro recorrente. Mensalidade, impostos, Asaas, clientes atuais e custos vêm da
+// aba Operação direta.
+const MESES_PARCERIA = ["Jan/2027", "Fev/2027", "Mar/2027"];
+const setupDefaults = { setupPrice: 200.0, setupsPerMonth: 10, partnerSetups: 5 };
 const setupInputs = Object.fromEntries(
   Object.keys(setupDefaults).map((id) => [id, document.getElementById(id)]),
 );
+const partnerNameInput = document.getElementById("partnerName");
 
 function setupNumber(id) {
   const value = Number.parseFloat(setupInputs[id].value);
   return Number.isFinite(value) && value >= 0 ? value : 0;
 }
-
-const pct = (v) => `${percent.format(v * 100)}%`;
 
 function calculateSetup() {
   const price = getNumber("monthlyPrice");
@@ -317,105 +334,88 @@ function calculateSetup() {
   const costs = readCosts();
   const setupPrice = setupNumber("setupPrice");
   const novosPorMes = Math.floor(setupNumber("setupsPerMonth"));
-  const pctMax = Math.min(setupNumber("partnerMaxPct"), 100) / 100;
-  const clientesMeta = Math.max(Math.floor(setupNumber("partnerTarget")), 1);
+  const doParceiroPorMes = Math.floor(setupNumber("partnerSetups"));
+  const parceiro = partnerNameInput.value.trim() || "Parceiro";
 
-  // lucro recorrente com n clientes (sem setup)
+  // lucro das mensalidades com n clientes (sem setup), já com todos os custos da empresa
   const lucroRecorrente = (n) =>
     price * n * (1 - taxRate) - asaas * n - costs.reduce((total, cost) => total + monthlyAmount(cost, n), 0);
-  // a meta vira um lucro: o lucro recorrente com a meta de clientes
-  const meta = Math.max(lucroRecorrente(clientesMeta), 1);
-  const pctParceiro = (lucro) => (lucro <= 0 ? 0 : pctMax * Math.min(1, lucro / meta));
+  // o que sobra de cada setup depois dos impostos e do Asaas da cobrança
   const setupLiquido = Math.max(setupPrice * (1 - taxRate) - asaas, 0);
 
-  // meses até a meta = clientes que faltam ÷ configurações por mês (arredondado para cima)
-  const faltam = Math.max(clientesMeta - clientesHoje, 0);
-  const semRitmo = faltam > 0 && novosPorMes <= 0;
-  const mesesMeta = faltam === 0 ? 0 : semRitmo ? null : Math.ceil(faltam / novosPorMes);
-  const meses = Math.min(Math.max(mesesMeta ?? 12, 1), 600);
-
-  const linhas = [];
-  let mesPositivo = null;
-  let mesMeta = null;
-  // empate: no começo o parceiro ganha mais (fica com o setup). No primeiro mês em que o seu ganho
-  // acumulado alcança o acumulado do parceiro (setup + recorrente), a divisão do recorrente já vira
-  // a % máxima (50/50) e fica assim daí em diante
-  let mesEmpate = null;
-  let acumVoce = 0;
-  let acumParceiro = 0;
-  for (let m = 1; m <= meses; m += 1) {
-    const clientes = clientesHoje + novosPorMes * m;
-    const lucro = lucroRecorrente(clientes);
-    const parceiroSetup = setupLiquido * novosPorMes;
-    let p = pctParceiro(lucro);
-    if (mesEmpate !== null && lucro > 0) p = pctMax;
-    const parceiroRec = lucro > 0 ? lucro * p : 0;
-    const voce = lucro - parceiroRec;
-    acumVoce += voce;
-    acumParceiro += parceiroSetup + parceiroRec;
-    // a partir do mês seguinte ao empate a divisão já é a máxima
-    if (mesEmpate === null && acumVoce >= acumParceiro && acumParceiro > 0) mesEmpate = m + 1;
-    if (mesPositivo === null && lucro > 0) mesPositivo = m;
-    if (mesMeta === null && clientes >= clientesMeta) mesMeta = m;
-    linhas.push({ m, clientes, lucro, p, parceiroSetup, parceiroRec, parceiro: parceiroSetup + parceiroRec, voce });
-  }
+  const linhas = MESES_PARCERIA.map((mes, i) => {
+    const clientes = clientesHoje + novosPorMes * (i + 1);
+    const qtdParceiro = Math.min(doParceiroPorMes, novosPorMes);
+    const qtdEmpresa = novosPorMes - qtdParceiro;
+    const valorParceiro = setupLiquido * qtdParceiro;
+    const setupsEmpresa = setupLiquido * qtdEmpresa;
+    const recorrente = lucroRecorrente(clientes);
+    return { mes, clientes, qtdParceiro, qtdEmpresa, valorParceiro, setupsEmpresa, recorrente, voce: recorrente + setupsEmpresa };
+  });
   const soma = (campo) => linhas.reduce((t, l) => t + l[campo], 0);
 
-  // lucro total = tudo o que sobra no período (setup líquido + lucro recorrente), dividido entre os dois
-  const seuTotal = soma("voce");
-  const parceiroTotal = soma("parceiro");
-  const lucroTotal = seuTotal + parceiroTotal;
+  const totalVoce = soma("voce");
+  const totalParceiro = soma("valorParceiro");
   const principal = document.getElementById("setupTotalProfit");
-  principal.textContent = currency.format(lucroTotal);
-  principal.classList.toggle("positive", lucroTotal >= 0);
-  principal.classList.toggle("negative", lucroTotal < 0);
-  document.getElementById("setupMainLabel").textContent = semRitmo
-    ? `Lucro total em ${meses} meses (sem novos clientes)`
-    : `Lucro total até bater a meta (${meses} ${meses === 1 ? "mês" : "meses"})`;
-  document.getElementById("setupPositivePill").textContent = mesEmpate
-    ? `${percent.format(pctMax * 100)}% do parceiro a partir do ${mesEmpate}º mês (ganhos acumulados empatam)`
-    : mesPositivo
-      ? `Positivo a partir do ${mesPositivo}º mês`
-      : "Não fica positivo no período";
-  const anos = (n) => {
-    const a = Math.floor(n / 12);
-    const r = n % 12;
-    const partes = [];
-    if (a) partes.push(`${a} ${a === 1 ? "ano" : "anos"}`);
-    if (r) partes.push(`${r} ${r === 1 ? "mês" : "meses"}`);
-    return partes.join(" e ");
-  };
-  document.getElementById("setupHalfPill").textContent = semRitmo
-    ? "Sem configurações por mês, a meta não chega"
-    : mesesMeta === 0
-      ? "Meta de clientes já atingida"
-      : `Meta em ${mesesMeta} meses (${anos(mesesMeta)})`;
-  document.getElementById("setupPartnerTotal").textContent = currency.format(parceiroTotal);
-  document.getElementById("setupYouTotal").textContent = currency.format(seuTotal);
+  principal.textContent = currency.format(totalVoce);
+  principal.classList.toggle("positive", totalVoce >= 0);
+  principal.classList.toggle("negative", totalVoce < 0);
+  document.getElementById("setupMainLabel").textContent = "Resultado da empresa no trimestre (você)";
+  document.getElementById("setupPositivePill").textContent =
+    `${parceiro}: ${Math.min(doParceiroPorMes, novosPorMes)} ${Math.min(doParceiroPorMes, novosPorMes) === 1 ? "setup" : "setups"} por mês`;
+  const mesesPositivos = linhas.filter((l) => l.voce >= 0).length;
+  document.getElementById("setupHalfPill").textContent =
+    mesesPositivos === linhas.length
+      ? "Empresa positiva nos 3 meses"
+      : mesesPositivos === 0
+        ? "Empresa no prejuízo nos 3 meses"
+        : `Empresa positiva em ${mesesPositivos} de 3 meses`;
+  document.getElementById("setupPartnerLabel").textContent = `Ganhos do ${parceiro}`;
+  document.getElementById("setupPartnerTotal").textContent = currency.format(totalParceiro);
+  document.getElementById("setupYouSetups").textContent = currency.format(soma("setupsEmpresa"));
+  const recorrenteTotal = soma("recorrente");
+  const recEl = document.getElementById("setupYouRecorrente");
+  recEl.textContent = currency.format(recorrenteTotal);
+  document.getElementById("setupClientesFim").textContent = `${linhas[linhas.length - 1].clientes} clientes`;
+  document.getElementById("setupThParceiroQtd").textContent = `${parceiro}: setups`;
+  document.getElementById("setupThParceiroValor").textContent = `${parceiro}: valor`;
   document.getElementById("setupTabelaNota").textContent =
-    `${clientesHoje} clientes hoje + ${novosPorMes} configurações por mês. Meta: ${clientesMeta} clientes = lucro recorrente de ${currency.format(meta)}.`;
+    `${clientesHoje} clientes hoje + ${novosPorMes} setups por mês. Cada setup rende ${currency.format(setupLiquido)} ` +
+    `depois de impostos e Asaas; os ${Math.min(doParceiroPorMes, novosPorMes)} primeiros de cada mês são do ${parceiro}.`;
 
   document.getElementById("setupTableBody").innerHTML = linhas
     .map(
-      (l) => `<tr class="${l.m === mesEmpate || l.m === mesMeta ? "marco" : ""}">
-        <td>${l.m}º</td>
+      (l) => `<tr>
+        <td>${l.mes}</td>
+        <td>${l.qtdParceiro + l.qtdEmpresa}</td>
         <td>${l.clientes}</td>
-        <td class="${l.lucro >= 0 ? "pos" : "neg"}">${currency.format(l.lucro)}</td>
-        <td>${pct(l.p)}</td>
-        <td>${currency.format(l.parceiroSetup)}</td>
-        <td>${currency.format(l.parceiroRec)}</td>
-        <td>${currency.format(l.parceiro)}</td>
+        <td>${l.qtdParceiro}</td>
+        <td>${currency.format(l.valorParceiro)}</td>
+        <td>${currency.format(l.setupsEmpresa)}</td>
+        <td class="${l.recorrente >= 0 ? "pos" : "neg"}">${currency.format(l.recorrente)}</td>
         <td class="${l.voce >= 0 ? "pos" : "neg"}">${currency.format(l.voce)}</td>
       </tr>`,
     )
-    .join("");
+    .join("")
+    + `<tr class="marco">
+        <td>Total</td>
+        <td>${soma("qtdParceiro") + soma("qtdEmpresa")}</td>
+        <td>—</td>
+        <td>${soma("qtdParceiro")}</td>
+        <td>${currency.format(totalParceiro)}</td>
+        <td>${currency.format(soma("setupsEmpresa"))}</td>
+        <td class="${recorrenteTotal >= 0 ? "pos" : "neg"}">${currency.format(recorrenteTotal)}</td>
+        <td class="${totalVoce >= 0 ? "pos" : "neg"}">${currency.format(totalVoce)}</td>
+      </tr>`;
 }
 
 Object.values(setupInputs).forEach((input) => input.addEventListener("input", calculateSetup));
+partnerNameInput.addEventListener("input", calculateSetup);
 document.getElementById("resetSetupButton").addEventListener("click", () => {
   Object.entries(setupDefaults).forEach(([id, valor]) => {
     setupInputs[id].value = id === "setupPrice" ? valor.toFixed(2) : valor;
   });
+  partnerNameInput.value = "Enzo";
   calculateSetup();
   calculateComercial();
 });

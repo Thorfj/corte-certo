@@ -12,6 +12,18 @@
 
 const BLOG_POSTS = [
   {
+    slug: "contratar-barbeiro",
+    image: "/assets/img/blog/contratar-barbeiro",
+    title: "Contratar barbeiro: o que olhar antes de colocar alguém na sua cadeira",
+    excerpt:
+      "Instagram bonito não basta. Veja como testar o trabalho, o que combinar antes de começar e como acompanhar os primeiros meses de um barbeiro novo.",
+    category: "gestao",
+    categoryLabel: "Gestão",
+    date: "08 dez 2026",
+    readTime: "3 min",
+    featured: false,
+  },
+  {
     slug: "barbearia-no-google",
     image: "/assets/img/blog/barbearia-no-google",
     title: "Barbearia no Google: como aparecer quando alguém procura “barbearia perto de mim”",

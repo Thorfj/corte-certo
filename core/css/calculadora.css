@@ -596,3 +596,26 @@
 .setup-tabela tr.marco td {
   background: var(--green-soft, #e8f6ee);
 }
+
+/* ---------- aba Meta Ads ---------- */
+.meta-cenarios {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: var(--muted, #5d6b66);
+}
+.meta-cenario.active {
+  background: var(--green, #0f8a4f);
+  border-color: var(--green, #0f8a4f);
+  color: #fff;
+}
+.meta-ref td.meta-ref-nota {
+  white-space: normal;
+  min-width: 280px;
+  text-align: left;
+  color: var(--muted, #5d6b66);
+  font-size: 13px;
+}

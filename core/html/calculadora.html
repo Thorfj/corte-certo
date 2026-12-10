@@ -11,7 +11,7 @@
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet" />
   <link href="/assets/css/global.css" rel="stylesheet">
-  <link href="../css/calculadora.css?v=20261201a" rel="stylesheet">
+  <link href="../css/calculadora.css?v=20261210a" rel="stylesheet">
   </link>
   </link>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -43,6 +43,7 @@
         <button aria-selected="true" class="tab-button active" data-tab="operacao" role="tab" type="button">Operação direta</button>
         <button aria-selected="false" class="tab-button" data-tab="setup" role="tab" type="button">Parceria comercial</button>
         <button aria-selected="false" class="tab-button" data-tab="comercial" role="tab" type="button">Comercial</button>
+        <button aria-selected="false" class="tab-button" data-tab="meta" role="tab" type="button">Meta Ads</button>
       </div>
       <section class="tab-panel active" data-panel="operacao" id="tab-operacao">
         <div class="calculator-grid">
@@ -413,6 +414,168 @@
           </div>
         </section>
       </section>
+      <section class="tab-panel" data-panel="meta" id="tab-meta">
+        <div class="calculator-grid">
+          <section class="panel">
+            <div class="panel-title">
+              <div>
+                <h2>Meta Ads</h2>
+                <p>Quanto volta do que você investe: do CPM até o cliente pagando, com cancelamentos.</p>
+              </div>
+              <span class="eyebrow">Entradas</span>
+            </div>
+            <div class="meta-cenarios" role="group" aria-label="Cenários">
+              <span>Cenário:</span>
+              <button class="btn-ghost btn-sm meta-cenario" data-cenario="conservador" type="button">Conservador</button>
+              <button class="btn-ghost btn-sm meta-cenario active" data-cenario="base" type="button">Base</button>
+              <button class="btn-ghost btn-sm meta-cenario" data-cenario="otimista" type="button">Otimista</button>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="metaInvest">Investimento por mês</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">R$</span>
+                  <input id="metaInvest" inputmode="decimal" min="0" step="100" type="number" value="3000.00" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="metaMeses">Meses de projeção</label>
+                <div class="input-wrap">
+                  <input id="metaMeses" inputmode="numeric" min="1" max="36" step="1" type="number" value="12" />
+                  <span class="input-suffix">meses</span>
+                </div>
+              </div>
+              <div class="section-label">Mídia</div>
+              <div class="field">
+                <label for="metaCpm">CPM</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">R$</span>
+                  <input id="metaCpm" inputmode="decimal" min="0.01" step="0.5" type="number" value="30.00" />
+                </div>
+                <small>Custo por mil impressões.</small>
+              </div>
+              <div class="field">
+                <label for="metaCtr">CTR no link</label>
+                <div class="input-wrap">
+                  <input id="metaCtr" inputmode="decimal" min="0" step="0.1" type="number" value="1.0" />
+                  <span class="input-suffix">%</span>
+                </div>
+                <small>Cliques no link ÷ impressões.</small>
+              </div>
+              <div class="section-label">Funil comercial</div>
+              <div class="field">
+                <label for="metaCliqueLead">Clique → lead</label>
+                <div class="input-wrap">
+                  <input id="metaCliqueLead" inputmode="decimal" min="0" max="100" step="1" type="number" value="15" />
+                  <span class="input-suffix">%</span>
+                </div>
+                <small>Conversa no WhatsApp ou cadastro de quem clicou.</small>
+              </div>
+              <div class="field">
+                <label for="metaLeadDemo">Lead → demonstração</label>
+                <div class="input-wrap">
+                  <input id="metaLeadDemo" inputmode="decimal" min="0" max="100" step="1" type="number" value="25" />
+                  <span class="input-suffix">%</span>
+                </div>
+                <small>Leads que viram conversa de venda de verdade (demo, call ou visita).</small>
+              </div>
+              <div class="field">
+                <label for="metaDemoVenda">Demonstração → venda</label>
+                <div class="input-wrap">
+                  <input id="metaDemoVenda" inputmode="decimal" min="0" max="100" step="1" type="number" value="20" />
+                  <span class="input-suffix">%</span>
+                </div>
+                <small>Pagou o setup.</small>
+              </div>
+              <div class="field">
+                <label for="metaChurn">Cancelamento por mês</label>
+                <div class="input-wrap">
+                  <input id="metaChurn" inputmode="decimal" min="0.1" max="100" step="0.5" type="number" value="6" />
+                  <span class="input-suffix">% dos ativos</span>
+                </div>
+                <small>Churn mensal de clientes pagantes.</small>
+              </div>
+              <div class="field">
+                <label for="metaMetaVendas">Meta de vendas por mês</label>
+                <div class="input-wrap">
+                  <input id="metaMetaVendas" inputmode="numeric" min="0" step="1" type="number" value="20" />
+                  <span class="input-suffix">clientes</span>
+                </div>
+                <small>Mostra quanto investir para chegar nela com esse funil.</small>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn-ghost btn-sm reset-button" id="resetMetaButton" type="button">Restaurar cenário base</button>
+              <p class="assumption">Mensalidade, setup, impostos, Asaas e custos por cliente vêm da aba Operação direta. O 1º mês vem incluso no setup: a mensalidade começa no mês seguinte à venda. Não inclui os custos fixos da empresa: é o retorno da mídia.</p>
+            </div>
+          </section>
+          <section aria-live="polite" class="panel results-panel">
+            <div class="panel-title">
+              <div>
+                <h2>Resultado da mídia</h2>
+                <p id="metaResumoPeriodo">No período.</p>
+              </div>
+              <span class="eyebrow" style="color:#e1b5ae">Saída</span>
+            </div>
+            <div class="main-result">
+              <span class="result-label" id="metaMainLabel">Retorno acumulado da mídia</span>
+              <strong id="metaRetorno">R$ 0,00</strong>
+              <div class="result-meta">
+                <span class="pill" id="metaPaybackPill">Payback —</span>
+                <span class="pill" id="metaLtvPill">LTV/CAC —</span>
+              </div>
+            </div>
+            <div class="metrics">
+              <div class="metric"><span>CPC</span><strong id="metaCpc">—</strong></div>
+              <div class="metric"><span>Custo por lead</span><strong id="metaCpl">—</strong></div>
+              <div class="metric"><span>Custo por demonstração</span><strong id="metaCpd">—</strong></div>
+              <div class="metric"><span>CAC (custo por cliente)</span><strong id="metaCac">—</strong></div>
+              <div class="metric"><span>Vendas por mês</span><strong id="metaVendasMes">—</strong></div>
+              <div class="metric"><span>Clientes ativos no fim</span><strong id="metaAtivosFim">—</strong></div>
+              <div class="metric"><span>LTV de um cliente</span><strong id="metaLtv">—</strong></div>
+              <div class="metric"><span id="metaInvestMetaLabel">Investimento para a meta</span><strong id="metaInvestMeta">—</strong></div>
+            </div>
+            <div class="breakdown">
+              <div class="breakdown-row"><span>Margem por cliente/mês (mensalidade − impostos − Asaas − custo por cliente)</span><strong id="metaMargem">—</strong></div>
+              <div class="breakdown-row"><span>Setup líquido por venda</span><strong id="metaSetupLiq">—</strong></div>
+              <div class="breakdown-row"><span>CAC máximo saudável (LTV ÷ 3)</span><strong id="metaCacMax">—</strong></div>
+              <div class="breakdown-row total"><span>Custo por lead máximo com esse funil</span><strong id="metaCplMax">—</strong></div>
+            </div>
+          </section>
+        </div>
+        <section class="panel setup-tabela-panel">
+          <div class="panel-title">
+            <div>
+              <h2>Projeção mês a mês</h2>
+              <p id="metaTabelaNota">Investimento fixo todo mês.</p>
+            </div>
+          </div>
+          <div class="setup-tabela-scroll">
+            <table class="setup-tabela">
+              <thead>
+                <tr><th>Mês</th><th>Investimento</th><th>Leads</th><th>Vendas</th><th>Pagantes</th><th>Setups (líq.)</th><th>Mensalidades (margem)</th><th>Resultado do mês</th><th>Acumulado</th></tr>
+              </thead>
+              <tbody id="metaTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel setup-tabela-panel">
+          <div class="panel-title">
+            <div>
+              <h2>Referências para começar</h2>
+              <p>Faixas usadas nos cenários. São hipóteses: o Barbozap ainda não tem histórico de mídia paga. Troque pelos seus números depois de 2 a 4 semanas de teste.</p>
+            </div>
+          </div>
+          <div class="setup-tabela-scroll">
+            <table class="setup-tabela meta-ref">
+              <thead>
+                <tr><th>Métrica</th><th>Conservador</th><th>Base</th><th>Otimista</th><th>O que influencia</th></tr>
+              </thead>
+              <tbody id="metaRefBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
       <div aria-hidden="true" class="stripe compact"></div>
     </div>
   </main>
@@ -440,7 +603,7 @@
       </div>
     </div>
   </footer>
-  <script src="../js/calculadora.js?v=20261208a"></script>
+  <script src="../js/calculadora.js?v=20261210a"></script>
 </body>
 
 </html>

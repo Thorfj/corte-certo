@@ -293,6 +293,7 @@ function calculate() {
     netProfit >= 0 ? "Operação positiva" : "Operação no prejuízo";
   calculateSetup();
   calculateComercial();
+  calculateMeta();
 }
 
 ids.forEach((id) => inputs[id].addEventListener("input", calculate));
@@ -539,6 +540,180 @@ document.getElementById("resetComButton").addEventListener("click", () => {
     comInputs[id].value = ["comSalario", "comSetupPrice"].includes(id) ? valor.toFixed(2) : valor;
   });
   calculateComercial();
+});
+
+// ---------- Meta Ads (aba "Meta Ads") ----------
+// Funil de mídia paga: investimento → impressões (CPM) → cliques (CTR) → leads → demonstrações → vendas.
+// Cada venda paga o setup na hora; o 1º mês vem incluso no setup, então a mensalidade começa no mês
+// seguinte. Os clientes pagantes cancelam numa taxa mensal fixa (churn). O resultado é o retorno da
+// mídia: setups e margem das mensalidades menos o investimento, sem os custos fixos da empresa.
+// Os cenários são hipóteses de partida (o Barbozap ainda não tem histórico de mídia paga).
+const META_CENARIOS = {
+  // CPL resultante com essas taxas: ~R$ 36 (conservador), ~R$ 20 (base), ~R$ 10 (otimista)
+  conservador: { metaCpm: 35, metaCtr: 0.8, metaCliqueLead: 12, metaLeadDemo: 20, metaDemoVenda: 15, metaChurn: 8 },
+  base: { metaCpm: 30, metaCtr: 1.0, metaCliqueLead: 15, metaLeadDemo: 25, metaDemoVenda: 20, metaChurn: 6 },
+  otimista: { metaCpm: 25, metaCtr: 1.2, metaCliqueLead: 20, metaLeadDemo: 30, metaDemoVenda: 25, metaChurn: 4 },
+};
+const META_REFERENCIAS = [
+  ["CPM", "metaCpm", (v) => currency.format(v), "Público de donos de barbearia é pequeno e disputado; dezembro e datas de varejo encarecem."],
+  ["CTR no link", "metaCtr", (v) => `${percent.format(v)}%`, "Criativo com o bot marcando horário no WhatsApp e promessa concreta (\"agenda sozinha\")."],
+  ["Clique → lead", "metaCliqueLead", (v) => `${percent.format(v)}%`, "Clique para WhatsApp converte mais que formulário ou página; página com vídeo curto ajuda."],
+  ["Lead → demonstração", "metaLeadDemo", (v) => `${percent.format(v)}%`, "Velocidade de resposta (minutos, não horas) e horário: o dono está cortando cabelo de dia."],
+  ["Demonstração → venda", "metaDemoVenda", (v) => `${percent.format(v)}%`, "Mostrar o bot funcionando no número dele; objeções de preço do setup e de \"já uso outro app\"."],
+  ["Cancelamento por mês", "metaChurn", (v) => `${percent.format(v)}%`, "Micro e pequena empresa cancela mais; onboarding feito (bot ligado e com serviços) segura o cliente."],
+];
+const metaIds = ["metaInvest", "metaMeses", "metaCpm", "metaCtr", "metaCliqueLead", "metaLeadDemo", "metaDemoVenda", "metaChurn", "metaMetaVendas"];
+const metaInputs = Object.fromEntries(metaIds.map((id) => [id, document.getElementById(id)]));
+const metaNumber = (id) => {
+  const value = Number.parseFloat(metaInputs[id].value);
+  return Number.isFinite(value) && value >= 0 ? value : 0;
+};
+const umaCasa = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const inteiro = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+
+function aplicarCenarioMeta(nome) {
+  const cenario = META_CENARIOS[nome];
+  if (!cenario) return;
+  Object.entries(cenario).forEach(([id, valor]) => {
+    metaInputs[id].value = valor;
+  });
+  document.querySelectorAll(".meta-cenario").forEach((b) => b.classList.toggle("active", b.dataset.cenario === nome));
+  calculateMeta();
+}
+
+function calculateMeta() {
+  const price = getNumber("monthlyPrice");
+  const taxRate = Math.min(getNumber("taxRate"), 100) / 100;
+  const asaas = getNumber("asaasCost");
+  const setupPrice = getNumber("directSetupPrice");
+  // custo variável por cliente: itens "por cliente" + a parte de "a cada 10 clientes"
+  const custoPorCliente = readCosts().reduce(
+    (t, c) => t + (c.type === "cliente" ? c.value : c.type === "faixa10" ? c.value / 10 : 0),
+    0,
+  );
+
+  const invest = metaNumber("metaInvest");
+  const meses = Math.min(Math.max(Math.floor(metaNumber("metaMeses")), 1), 36);
+  const cpm = Math.max(metaNumber("metaCpm"), 0.01);
+  const ctr = metaNumber("metaCtr") / 100;
+  const cliqueLead = Math.min(metaNumber("metaCliqueLead"), 100) / 100;
+  const leadDemo = Math.min(metaNumber("metaLeadDemo"), 100) / 100;
+  const demoVenda = Math.min(metaNumber("metaDemoVenda"), 100) / 100;
+  const churn = Math.min(Math.max(metaNumber("metaChurn"), 0.1), 100) / 100;
+  const metaVendas = metaNumber("metaMetaVendas");
+
+  // funil do mês
+  const impressoes = (invest / cpm) * 1000;
+  const cliques = impressoes * ctr;
+  const leads = cliques * cliqueLead;
+  const demos = leads * leadDemo;
+  const vendas = demos * demoVenda;
+  const leadParaVenda = leadDemo * demoVenda;
+  const custo = (n) => (n > 0 ? invest / n : null);
+  const cac = custo(vendas);
+
+  // economia de um cliente
+  const margem = price * (1 - taxRate) - asaas - custoPorCliente;
+  const setupLiq = Math.max(setupPrice * (1 - taxRate) - asaas, 0);
+  // mensalidades esperadas: a partir do 2º mês, cada uma com chance (1 − churn) de continuar
+  const mensalidadesEsperadas = (1 - churn) / churn;
+  const ltv = setupLiq + margem * mensalidadesEsperadas;
+  const cacMax = ltv / 3;
+  const cplMax = cacMax * leadParaVenda;
+
+  // projeção mês a mês
+  const linhas = [];
+  let pagantes = 0; // clientes pagando mensalidade
+  let acumulado = 0;
+  let mesPayback = null;
+  for (let m = 1; m <= meses; m += 1) {
+    const setups = vendas * setupLiq;
+    const mensal = pagantes * margem;
+    const resultado = setups + mensal - invest;
+    acumulado += resultado;
+    if (mesPayback === null && acumulado >= 0) mesPayback = m;
+    linhas.push({ m, leads, vendas, pagantes, setups, mensal, resultado, acumulado });
+    // fim do mês: quem paga cancela na taxa de churn; quem comprou neste mês começa a pagar no próximo
+    pagantes = pagantes * (1 - churn) + vendas;
+  }
+
+  const fmt = (v) => (v === null ? "—" : currency.format(v));
+  const retorno = acumulado;
+  const principal = document.getElementById("metaRetorno");
+  principal.textContent = currency.format(retorno);
+  principal.classList.toggle("positive", retorno >= 0);
+  principal.classList.toggle("negative", retorno < 0);
+  const investTotal = invest * meses;
+  document.getElementById("metaMainLabel").textContent = `Retorno da mídia em ${meses} ${meses === 1 ? "mês" : "meses"}`;
+  document.getElementById("metaResumoPeriodo").textContent =
+    `${currency.format(investTotal)} investidos em ${meses} ${meses === 1 ? "mês" : "meses"}` +
+    (investTotal > 0 ? ` · ROAS de ${umaCasa.format((retorno + investTotal) / investTotal)}x` : "");
+  document.getElementById("metaPaybackPill").textContent =
+    mesPayback === null ? `Não se paga em ${meses} meses` : `Se paga no ${mesPayback}º mês`;
+  const ltvCac = cac ? ltv / cac : null;
+  document.getElementById("metaLtvPill").textContent =
+    ltvCac === null ? "LTV/CAC —" : `LTV/CAC ${umaCasa.format(ltvCac)}x${ltvCac >= 3 ? " · saudável" : ltvCac >= 1 ? " · apertado" : " · prejuízo"}`;
+
+  document.getElementById("metaCpc").textContent = fmt(custo(cliques));
+  document.getElementById("metaCpl").textContent = fmt(custo(leads));
+  document.getElementById("metaCpd").textContent = fmt(custo(demos));
+  document.getElementById("metaCac").textContent = fmt(cac);
+  document.getElementById("metaVendasMes").textContent = `${umaCasa.format(vendas)} (${inteiro.format(leads)} leads)`;
+  document.getElementById("metaAtivosFim").textContent = `${inteiro.format(pagantes)} clientes`;
+  document.getElementById("metaLtv").textContent = currency.format(ltv);
+  document.getElementById("metaInvestMetaLabel").textContent = `Investimento para ${inteiro.format(metaVendas)} vendas/mês`;
+  document.getElementById("metaInvestMeta").textContent = cac ? `${currency.format(cac * metaVendas)}/mês` : "—";
+  document.getElementById("metaMargem").textContent = currency.format(margem);
+  document.getElementById("metaSetupLiq").textContent = currency.format(setupLiq);
+  document.getElementById("metaCacMax").textContent = currency.format(cacMax);
+  document.getElementById("metaCplMax").textContent = currency.format(cplMax);
+  document.getElementById("metaTabelaNota").textContent =
+    `${currency.format(invest)} por mês · ${inteiro.format(impressoes)} impressões, ${inteiro.format(cliques)} cliques, ` +
+    `${inteiro.format(leads)} leads, ${umaCasa.format(demos)} demonstrações e ${umaCasa.format(vendas)} vendas por mês · ` +
+    `${percent.format(leadParaVenda * 100)}% dos leads viram cliente.`;
+
+  document.getElementById("metaTableBody").innerHTML = linhas
+    .map(
+      (l) => `<tr class="${l.m === mesPayback ? "marco" : ""}">
+        <td>${l.m}º</td>
+        <td>${currency.format(invest)}</td>
+        <td>${inteiro.format(l.leads)}</td>
+        <td>${umaCasa.format(l.vendas)}</td>
+        <td>${inteiro.format(l.pagantes)}</td>
+        <td>${currency.format(l.setups)}</td>
+        <td>${currency.format(l.mensal)}</td>
+        <td class="${l.resultado >= 0 ? "pos" : "neg"}">${currency.format(l.resultado)}</td>
+        <td class="${l.acumulado >= 0 ? "pos" : "neg"}">${currency.format(l.acumulado)}</td>
+      </tr>`,
+    )
+    .join("");
+}
+
+document.getElementById("metaRefBody").innerHTML = META_REFERENCIAS.map(
+  ([nome, id, formato, nota]) => `<tr>
+    <td>${nome}</td>
+    <td>${formato(META_CENARIOS.conservador[id])}</td>
+    <td>${formato(META_CENARIOS.base[id])}</td>
+    <td>${formato(META_CENARIOS.otimista[id])}</td>
+    <td class="meta-ref-nota">${nota}</td>
+  </tr>`,
+).join("");
+
+metaIds.forEach((id) =>
+  metaInputs[id].addEventListener("input", () => {
+    // mexeu no funil à mão: nenhum cenário fica marcado
+    if (!["metaInvest", "metaMeses", "metaMetaVendas"].includes(id)) {
+      document.querySelectorAll(".meta-cenario").forEach((b) => b.classList.remove("active"));
+    }
+    calculateMeta();
+  }),
+);
+document.querySelectorAll(".meta-cenario").forEach((b) => b.addEventListener("click", () => aplicarCenarioMeta(b.dataset.cenario)));
+document.getElementById("resetMetaButton").addEventListener("click", () => {
+  metaInputs.metaInvest.value = "3000.00";
+  metaInputs.metaMeses.value = 12;
+  metaInputs.metaMetaVendas.value = 20;
+  aplicarCenarioMeta("base");
 });
 
 // ---------- abas ----------

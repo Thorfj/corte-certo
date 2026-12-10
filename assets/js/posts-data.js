@@ -12,6 +12,18 @@
 
 const BLOG_POSTS = [
   {
+    slug: "balanco-do-ano-barbearia",
+    image: "/assets/img/blog/balanco-do-ano-barbearia",
+    title: "Balanço do ano: os números da barbearia pra olhar antes de planejar 2027",
+    excerpt:
+      "Uma hora com os números de 2026 vale mais que qualquer promessa de Ano-Novo. Veja o que olhar e como transformar isso em três metas pro ano que vem.",
+    category: "gestao",
+    categoryLabel: "Gestão",
+    date: "10 dez 2026",
+    readTime: "3 min",
+    featured: false,
+  },
+  {
     slug: "contratar-barbeiro",
     image: "/assets/img/blog/contratar-barbeiro",
     title: "Contratar barbeiro: o que olhar antes de colocar alguém na sua cadeira",

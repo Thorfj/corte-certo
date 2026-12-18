@@ -37,11 +37,11 @@
             <h2>Uma plaquinha no balcão que trabalha pela sua barbearia</h2>
             <p>O cliente termina o corte, encosta o celular na plaquinha (NFC) ou aponta a câmera para o QR code e cai numa página da sua barbearia. Com um toque ele avalia no Google, segue no Instagram ou já agenda o próximo corte.</p>
             <div class="eb-hero-acoes">
-              <button type="button" class="btn btn-primary" data-pedir-placa><i data-lucide="package"></i> Quero solicitar a minha placa</button>
-              <a class="btn" target="_blank" rel="noopener"
+              <a class="btn btn-primary" target="_blank" rel="noopener"
                 href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20na%20Placa%20com%20QR%20code%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
                 <i data-lucide="bell"></i> Quero ser avisado
               </a>
+              <button type="button" class="btn" data-pedir-placa disabled title="Em breve"><i data-lucide="lock"></i> Quero solicitar a minha placa</button>
             </div>
             <div class="eb-pedido hidden" id="placa-pedido"></div>
           </div>
@@ -131,13 +131,13 @@
         <section class="card eb-final">
           <div class="icon-circle"><i data-lucide="lock" style="width:22px;height:22px"></i></div>
           <h3>Estamos preparando essa novidade</h3>
-          <p>A Placa ainda não está liberada para todos. Já pode pedir a sua: a gente cria a página, monta a placa com QR code e NFC e envia para a barbearia.</p>
+          <p>A Placa ainda não está liberada. Se quiser estar entre as primeiras barbearias a receber a sua, avise a gente pelo WhatsApp.</p>
           <div class="eb-hero-acoes" style="justify-content:center">
-            <button type="button" class="btn btn-primary" data-pedir-placa><i data-lucide="package"></i> Quero solicitar a minha placa</button>
-            <a class="btn" target="_blank" rel="noopener"
+            <a class="btn btn-primary" target="_blank" rel="noopener"
               href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20na%20Placa%20com%20QR%20code%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
               <i data-lucide="bell"></i> Quero ser avisado
             </a>
+            <button type="button" class="btn" data-pedir-placa disabled title="Em breve"><i data-lucide="lock"></i> Quero solicitar a minha placa</button>
           </div>
         </section>
       </div>
@@ -189,7 +189,7 @@
     </div>
   </div>
 
-  <script src="/app/js/placa.js?v=20261218a"></script>
+  <script src="/app/js/placa.js?v=20261218b"></script>
   <script>
     // QR code ilustrativo da placa (desenho fixo, não é um código real)
     (function () {

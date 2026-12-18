@@ -317,3 +317,125 @@
   .eb-grade, .eb-grade.quatro { grid-template-columns: 1fr; }
   .eb-final { padding: var(--space-lg); }
 }
+
+/* ---------- Placa do balcão (ilustração) ---------- */
+.eb-placa-cena {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18px;
+}
+.eb-placa {
+  width: 150px;
+  flex: none;
+  text-align: center;
+}
+.eb-placa-face {
+  border-radius: 12px 12px 4px 4px;
+  padding: 16px 12px 14px;
+  background: linear-gradient(160deg, #1d2a25 0%, #0f1a17 100%);
+  color: #ffffff;
+  box-shadow: 0 16px 30px -16px rgba(15, 26, 23, 0.6);
+}
+.eb-placa-face .eb-wallet-logo { margin: 0 auto 8px; }
+.eb-placa-titulo { font-size: 12px; font-weight: 600; line-height: 1.3; }
+.eb-placa-face .eb-wallet-qr { margin: 10px auto 8px; width: 84px; height: 84px; }
+.eb-placa-rodape { font-size: 10px; opacity: 0.65; }
+.eb-placa-base {
+  height: 12px;
+  margin: 0 -8px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #c9d1cd, #a7b1ac);
+}
+
+.eb-celular {
+  width: 190px;
+  flex: none;
+  border-radius: 26px;
+  padding: 8px;
+  background: #0f1a17;
+  box-shadow: 0 18px 40px -18px rgba(15, 26, 23, 0.55);
+}
+.eb-celular-tela {
+  border-radius: 19px;
+  background: #ffffff;
+  color: #0f1a17;
+  padding: 18px 12px 14px;
+  text-align: center;
+}
+.eb-celular-tela .eb-wallet-logo { margin: 0 auto 6px; width: 36px; height: 36px; color: #ffffff; }
+.eb-celular-nome { font-size: 13px; font-weight: 600; }
+.eb-celular-sub { font-size: 10.5px; color: #5d6b66; margin: 2px 0 12px; }
+.eb-celular-botao {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 26, 23, 0.12);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+}
+.eb-celular-botao svg { width: 14px; height: 14px; flex: none; color: #0f8a4f; }
+.eb-celular-botao.principal { background: #0f8a4f; border-color: #0f8a4f; color: #ffffff; }
+.eb-celular-botao.principal svg { color: #ffffff; }
+.eb-celular-estrelas { color: #f2a93b; letter-spacing: 1px; margin-left: auto; font-size: 11px; }
+
+@media (max-width: 420px) {
+  .eb-placa-cena { gap: 10px; }
+  .eb-placa { width: 128px; }
+  .eb-celular { width: 170px; }
+}
+.eb-placa-rodape { display: inline-flex; align-items: center; gap: 4px; }
+.eb-placa-rodape svg { width: 11px; height: 11px; }
+
+/* Situação do pedido da placa */
+.eb-pedido {
+  margin-top: var(--space-md);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--brand-light);
+  border: 1px solid var(--brand);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+.eb-pedido > svg { width: 20px; height: 20px; flex: none; color: var(--brand-dark); margin-top: 1px; }
+.eb-pedido strong { display: block; color: var(--text-primary); }
+.eb-pedido span { display: block; }
+.eb-pedido-rastreio { margin-top: 4px; }
+.eb-hero-acoes .btn[disabled] { opacity: 0.6; cursor: default; }
+
+/* Formulário do pedido da placa (os campos .field ficam no CSS de cada página) */
+#modal-placa .modal { max-height: calc(100vh - 32px); overflow-y: auto; }
+#modal-placa .field { margin-bottom: 14px; text-align: left; }
+#modal-placa .field label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+#modal-placa .field input,
+#modal-placa .field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+#modal-placa .field textarea { resize: vertical; }
+#modal-placa .field-hint {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin: 0 0 14px;
+}
+#modal-placa .pl-cep { max-width: 180px; }

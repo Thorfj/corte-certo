@@ -8,7 +8,7 @@
   <title>CRM 2.0 — Barbozap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/central.css?v=20261203h">
+  <link rel="stylesheet" href="../css/central.css?v=20261218a">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -136,6 +136,22 @@
       </div>
       <p class="text-secondary os-dica">Cada ordem é um cadastro enviado pelo formulário do setup. Use os botões "copiar" para passar os dados para o CRM e mude o status conforme avança. Toda ordem nova também chega no seu WhatsApp.</p>
       <div id="ordensLista"></div>
+
+      <p class="os-grupo-titulo c2-titulo-secao cob-proxima">Pedidos de placa (QR code + NFC)</p>
+      <div class="report-head resp-topo">
+        <p class="text-secondary" id="placaInfo">Carregando pedidos de placa...</p>
+        <div class="os-filtros">
+          <select id="placaFiltro" class="toolbar-input os-select" aria-label="Filtrar pedidos de placa">
+            <option value="abertos">Abertos (novos, em produção e enviados)</option>
+            <option value="entregue">Entregues</option>
+            <option value="cancelado">Cancelados</option>
+            <option value="todos">Todos</option>
+          </select>
+          <button type="button" class="btn" id="placaAtualizar">Atualizar</button>
+        </div>
+      </div>
+      <p class="text-secondary os-dica">Pedidos feitos pelas barbearias na aba "Placa" do painel. Crie a página com os links, grave o QR code e o NFC, monte a placa e envie. Mude o status conforme avança: a barbearia acompanha pelo painel (o código de rastreio também aparece para ela).</p>
+      <div id="placaLista"></div>
     </section>
 
     <!-- ===================== RELATÓRIOS ===================== -->
@@ -301,8 +317,9 @@
   </div>
 
   <script src="../js/cobrancas-setup.js?v=20261203f"></script>
-  <script src="../js/ordens-modulo.js?v=20261203c"></script>
-  <script src="../js/crm2.js?v=20261203d"></script>
+  <script src="../js/ordens-modulo.js?v=20261218a"></script>
+  <script src="../js/pedidos-placa.js?v=20261218a"></script>
+  <script src="../js/crm2.js?v=20261218a"></script>
   <script src="../js/crm2-relatorios.js?v=20261203b"></script>
 </body>
 

@@ -31,6 +31,7 @@
     { page: "landing-page", icon: "globe", label: "Landing page", restrito: true },
     { page: "assinaturas", icon: "crown", label: "Assinaturas", restrito: true, emBreve: true },
     { page: "fidelidade", icon: "stamp", label: "Cartão fidelidade", restrito: true, emBreve: true },
+    { page: "placa", icon: "qr-code", label: "Placa", restrito: true, emBreve: true },
     { page: "configuracoes", icon: "settings", label: "Configurações", restrito: true },
   ];
   const PAGINAS_RESTRITAS = NAV_ITEMS.filter((i) => i.restrito).map((i) => i.page);

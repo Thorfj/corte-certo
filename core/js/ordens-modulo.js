@@ -62,7 +62,8 @@ window.OrdensServico = (function () {
   }
 
   function atualizarContadorOrdens() {
-    const novas = ordensCache.filter((o) => o.status === "novo").length;
+    // soma as ordens novas e os pedidos de placa novos (pedidos-placa.js)
+    const novas = ordensCache.filter((o) => o.status === "novo").length + (window.PedidosPlaca?.qtdNovos() || 0);
     const el = document.getElementById("ordensQtd");
     if (!el) return;
     el.textContent = novas;
@@ -385,6 +386,7 @@ window.OrdensServico = (function () {
       await carregarOrdens();
     },
     recarregar: () => carregarOrdens(),
+    atualizarContador: () => atualizarContadorOrdens(),
     ordens: () => ordensCache.slice(),
   };
 })();

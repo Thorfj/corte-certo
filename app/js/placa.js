@@ -6,6 +6,11 @@
    montar e enviar a placa.
    ============================================================ */
 window.PlacaPedido = (function () {
+  // Ideia ainda em validação: o botão "Quero solicitar a minha placa" fica
+  // desativado (com cadeado) até virar true. A tabela, a função
+  // solicitar_placa e a lista no CRM já estão prontas.
+  const PEDIDOS_LIBERADOS = false;
+
   const STATUS = {
     novo: { titulo: "Pedido recebido", texto: "Já recebemos o seu pedido. Vamos montar a sua página e preparar a placa." },
     producao: { titulo: "Placa em produção", texto: "Estamos criando a sua página e gravando o QR code e o NFC na placa." },
@@ -147,7 +152,12 @@ window.PlacaPedido = (function () {
   }
 
   async function iniciar() {
-    document.querySelectorAll("[data-pedir-placa]").forEach((btn) => btn.addEventListener("click", abrirForm));
+    if (!PEDIDOS_LIBERADOS) return;
+    document.querySelectorAll("[data-pedir-placa]").forEach((btn) => {
+      btn.disabled = false;
+      btn.removeAttribute("title");
+      btn.addEventListener("click", abrirForm);
+    });
     $("form-placa").addEventListener("submit", enviar);
     $("pl-cep").addEventListener("input", (e) => (e.target.value = formatarCep(e.target.value)));
     $("pl-whatsapp").addEventListener("input", (e) => (e.target.value = formatarTelefone(e.target.value)));

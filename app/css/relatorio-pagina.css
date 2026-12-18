@@ -1,0 +1,224 @@
+/* ============================================================
+   BARBOZAP — RELATORIO-PAGINA.CSS
+   Abas "Configurar | Relatório" das páginas (Landing page e Placa)
+   e a tela de relatório de visitas e cliques. Só tokens do
+   global.css: o tema escuro funciona sozinho.
+   ============================================================ */
+
+/* ---------- Abas ---------- */
+.sub-abas {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 var(--space-lg);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+.sub-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.sub-aba svg { width: 15px; height: 15px; }
+.sub-aba:hover { color: var(--text-primary); }
+.sub-aba.ativa {
+  background: var(--brand-light);
+  color: var(--brand-dark);
+}
+
+/* ---------- Relatório ---------- */
+.rp { max-width: 1040px; }
+.rp-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.rp-topo p { margin: 0; color: var(--text-secondary); font-size: var(--font-size-sm); }
+.rp-periodo {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-card);
+}
+.rp-periodo button {
+  border: none;
+  background: transparent;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.rp-periodo button + button { border-left: 1px solid var(--border-strong); }
+.rp-periodo button[aria-pressed="true"] { background: var(--brand-light); color: var(--brand-dark); font-weight: 600; }
+
+.rp-numeros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.rp-numero { padding: var(--space-md) var(--space-lg); }
+.rp-numero-rotulo { font-size: var(--font-size-sm); color: var(--text-secondary); margin: 0 0 4px; }
+.rp-numero-valor {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.rp-numero-extra { font-size: 12px; color: var(--text-muted); margin: 4px 0 0; }
+
+.rp-card { padding: var(--space-lg); margin-bottom: var(--space-md); }
+.rp-card-titulo { font-weight: 600; color: var(--text-primary); margin: 0 0 2px; }
+.rp-card-desc { font-size: var(--font-size-sm); color: var(--text-secondary); margin: 0 0 var(--space-md); }
+.rp-duas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.rp-duas .rp-card { margin-bottom: 0; }
+
+/* Visitas por dia: colunas finas, base em 0, ponta arredondada */
+.rp-dias {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 160px;
+  padding-top: 8px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.rp-dia {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  cursor: default;
+}
+.rp-dia-barra {
+  width: 100%;
+  max-width: 28px;
+  margin: 0 auto;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--brand);
+}
+.rp-dia.zero .rp-dia-barra { background: var(--border-strong); }
+.rp-dia:hover .rp-dia-barra,
+.rp-dia:focus-visible .rp-dia-barra { background: var(--brand-dark); }
+.rp-dia:focus-visible { outline: none; }
+.rp-eixo {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.rp-dica {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--text-primary);
+  color: var(--bg-card);
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+
+/* Barras horizontais (botões e origens) */
+.rp-barras { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.rp-barra-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--font-size-sm);
+}
+.rp-barra-nome { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-barra-trilho { display: block; height: 10px; }
+.rp-barra-preench {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--brand);
+}
+.rp-barra-valor { text-align: right; color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.rp-vazio-lista { font-size: var(--font-size-sm); color: var(--text-muted); margin: 0; }
+
+/* Tabela (alternativa ao gráfico) */
+.rp-tabela-toggle { margin-top: var(--space-md); font-size: var(--font-size-sm); color: var(--text-secondary); }
+.rp-tabela-toggle summary { cursor: pointer; }
+.rp-tabela { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: var(--font-size-sm); }
+.rp-tabela th, .rp-tabela td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.rp-tabela td:last-child, .rp-tabela th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Links para medir a origem */
+.rp-links { display: flex; flex-direction: column; gap: 8px; }
+.rp-link {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  font-size: var(--font-size-sm);
+}
+.rp-link span { color: var(--text-secondary); }
+.rp-link code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+/* Aviso (página não publicada / sem visitas / exemplo) */
+.rp-aviso {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  margin-bottom: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--brand-light);
+  border: 1px solid var(--brand);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+.rp-aviso svg { width: 18px; height: 18px; flex: none; color: var(--brand-dark); margin-top: 1px; }
+.rp-aviso strong { color: var(--text-primary); }
+.rp-exemplo { position: relative; }
+.rp-exemplo .rp-numeros,
+.rp-exemplo .rp-card { opacity: 0.55; }
+
+@media (max-width: 900px) {
+  .rp-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rp-duas { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .rp-numero-valor { font-size: 24px; }
+  .rp-barra-linha { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 36px; }
+  .rp-link { grid-template-columns: 1fr auto; }
+  .rp-link span { grid-column: 1 / -1; }
+  .sub-abas { display: flex; }
+  .sub-aba { flex: 1; justify-content: center; }
+}

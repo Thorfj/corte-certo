@@ -16,6 +16,70 @@ const moeda = (v) =>
 const escapar = (t) =>
   String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// ---------- Relatório da página: visitas e cliques anônimos ----------
+// Grava pela função pagina_registrar_evento (só o slug, o tipo, o botão, a
+// origem e um código aleatório do aparelho; nada que identifique a pessoa).
+const ORIGENS = ["bio", "instagram", "google", "whatsapp", "placa_qr", "placa_nfc", "direto", "outro"];
+const APELIDOS_ORIGEM = { qr: "placa_qr", nfc: "placa_nfc", insta: "instagram", ig: "instagram", wpp: "whatsapp", zap: "whatsapp" };
+const rastreio = { slug: null, origem: "direto", visitante: null };
+
+function lerOrigem() {
+  const param = String(new URLSearchParams(window.location.search).get("o") || "").toLowerCase();
+  if (param) return ORIGENS.includes(param) ? param : APELIDOS_ORIGEM[param] || "outro";
+  const ref = document.referrer || "";
+  if (!ref || ref.includes(window.location.host)) return "direto";
+  if (/instagram\.com/i.test(ref)) return "instagram";
+  if (/google\./i.test(ref)) return "google";
+  if (/whatsapp|wa\.me/i.test(ref)) return "whatsapp";
+  return "outro";
+}
+
+function idVisitante() {
+  const novo = () =>
+    window.crypto && crypto.randomUUID
+      ? crypto.randomUUID()
+      : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => ((Math.random() * 16) | 0).toString(16));
+  try {
+    let id = localStorage.getItem("barbozap:visitante");
+    if (!/^[0-9a-f-]{36}$/i.test(id || "")) {
+      id = novo();
+      localStorage.setItem("barbozap:visitante", id);
+    }
+    return id;
+  } catch {
+    return novo();
+  }
+}
+
+function registrarEvento(tipo, alvo) {
+  if (!rastreio.slug || !clienteSupabase) return;
+  clienteSupabase
+    .rpc("pagina_registrar_evento", {
+      p_slug: rastreio.slug,
+      p_tipo: tipo,
+      p_alvo: alvo || null,
+      p_origem: rastreio.origem,
+      p_visitante: rastreio.visitante,
+    })
+    .then(({ error }) => error && console.warn("relatório:", error.message))
+    .catch(() => {});
+}
+
+function ligarRastreioDeCliques() {
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("a, button");
+    if (!el) return;
+    let alvo = null;
+    if (el.id === "lp-agendar") alvo = el.target === "_blank" ? "whatsapp" : "agendar";
+    else if (el.id === "lp-whats") alvo = "whatsapp";
+    else if (el.id === "lp-mapa") alvo = "mapa";
+    else if (el.matches(".lp-chip[href*='instagram.com']")) alvo = "instagram";
+    else if (el.matches(".lp-servico-escolha") && el.getAttribute("aria-pressed") === "true") alvo = "servico";
+    else if (el.matches(".lp-hora")) alvo = "horario";
+    if (alvo) registrarEvento("clique", alvo);
+  });
+}
+
 function lerSlug() {
   const doParametro = new URLSearchParams(window.location.search).get("s");
   const doCaminho = (window.location.pathname.match(/^\/b\/([a-z0-9-]+)\/?$/i) || [])[1];
@@ -329,6 +393,7 @@ async function confirmarAgendamento(e) {
       ${agenda.pagina.agendamento_online ? "<br><small>Você vai receber a confirmação no WhatsApp agora e um lembrete antes do horário.</small>" : ""}`;
     mostrar("lp-agenda-passos", false);
     mostrar("lp-sucesso", true);
+    registrarEvento("clique", "agendou");
     document.getElementById("lp-agenda").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
     console.error(err);
@@ -449,8 +514,11 @@ function naoEncontrada() {
   const slug = lerSlug();
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) return naoEncontrada();
 
+  // a origem (?o=bio, ?o=qr...) é lida antes de limpar o endereço
+  rastreio.origem = lerOrigem();
+
   // mostra o endereço bonito (/b/<link>) mesmo quando veio pelo 404.html
-  if (window.location.pathname !== `/b/${slug}`) {
+  if (window.location.pathname !== `/b/${slug}` || window.location.search) {
     history.replaceState(null, "", `/b/${slug}`);
   }
 
@@ -459,6 +527,10 @@ function naoEncontrada() {
     const { data, error } = await clienteSupabase.rpc("pagina_publica", { p_slug: slug });
     if (error || !data) return naoEncontrada();
     renderizar(data);
+    rastreio.slug = slug;
+    rastreio.visitante = idVisitante();
+    registrarEvento("visita");
+    ligarRastreioDeCliques();
   } catch (err) {
     console.error(err);
     naoEncontrada();

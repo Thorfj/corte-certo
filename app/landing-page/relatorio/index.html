@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatório da landing page — Barbozap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app/css/global.css">
+  <link rel="stylesheet" href="/app/css/relatorio-pagina.css?v=20261218a">
+  <link rel="stylesheet" href="/app/css/responsivo.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app/js/supabase-config.js"></script>
+  <script src="/app/js/onboarding-data.js"></script>
+  <script src="/app/js/crm-global.js?v=20261218c"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+
+<body>
+  <div class="app">
+    <div id="crm-sidebar"></div>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1 class="page-title" style="margin:0">Landing page</h1>
+      </div>
+      <nav class="sub-abas" aria-label="Landing page">
+        <a class="sub-aba" href="/app/landing-page/"><i data-lucide="settings-2"></i> Configurar</a>
+        <a class="sub-aba ativa" href="/app/landing-page/relatorio/" aria-current="page"><i data-lucide="bar-chart-3"></i> Relatório</a>
+      </nav>
+
+      <div class="rp" id="rp"><p class="text-secondary">Carregando relatório...</p></div>
+    </main>
+  </div>
+  <script src="/app/js/relatorio-pagina.js?v=20261218a"></script>
+  <script>
+    (async () => {
+      const session = await checarSessao();
+      if (session) {
+        await aplicarTemaUsuario();
+        await carregarNomeBarbearia();
+        await RelatorioPagina.iniciar({ modo: "real" });
+      }
+    })();
+  </script>
+</body>
+
+</html>

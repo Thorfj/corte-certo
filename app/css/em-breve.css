@@ -1,0 +1,319 @@
+/* ============================================================
+   BARBOZAP — EM-BREVE.CSS
+   Páginas de apresentação das funções que ainda estão chegando
+   (Assinaturas e Cartão fidelidade). Usa só os tokens do global.css,
+   então o tema escuro funciona sozinho.
+   ============================================================ */
+
+.eb-pagina {
+  max-width: 980px;
+}
+
+.eb-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-light);
+  color: var(--brand-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+.eb-selo svg { width: 13px; height: 13px; }
+
+/* ---------- Topo ---------- */
+.eb-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: var(--space-xl);
+  align-items: center;
+  padding: var(--space-xl);
+}
+.eb-hero h2 {
+  font-size: 28px;
+  line-height: 1.2;
+  margin: var(--space-md) 0 var(--space-sm);
+  color: var(--text-primary);
+}
+.eb-hero p {
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+  margin: 0 0 var(--space-lg);
+}
+.eb-hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.eb-hero-nota {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* ---------- Cartão da Wallet (ilustração) ---------- */
+.eb-wallet {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  border-radius: 18px;
+  padding: 18px;
+  color: #ffffff;
+  background: linear-gradient(150deg, #1d2a25 0%, #0f1a17 100%);
+  box-shadow: 0 18px 40px -18px rgba(15, 26, 23, 0.55);
+  font-size: 13px;
+}
+.eb-wallet-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.eb-wallet-marca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.eb-wallet-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #22b566;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.eb-wallet-logo svg { width: 15px; height: 15px; }
+.eb-wallet-rotulo {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+}
+.eb-wallet-valor {
+  font-size: 15px;
+  font-weight: 600;
+}
+.eb-wallet-valor.grande { font-size: 22px; }
+.eb-wallet-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.eb-wallet-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(34, 181, 102, 0.22);
+  color: #5fe39a;
+  font-size: 11px;
+  font-weight: 600;
+}
+.eb-wallet-qr {
+  margin: 16px auto 0;
+  width: 92px;
+  height: 92px;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.eb-wallet-qr span { background: #0f1a17; border-radius: 1px; }
+.eb-wallet-qr span.v { background: transparent; }
+
+/* Selos do cartão fidelidade */
+.eb-selos {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 6px 0 16px;
+}
+.eb-selos span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.eb-selos span.cheio {
+  background: #22b566;
+  border: none;
+}
+.eb-selos span.premio {
+  border-color: #f2c14e;
+  color: #f2c14e;
+}
+.eb-selos svg { width: 14px; height: 14px; }
+
+/* Notificação flutuante ao lado do cartão */
+.eb-notificacao {
+  max-width: 300px;
+  margin: 12px auto 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.eb-notificacao strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 12.5px;
+}
+.eb-notificacao-icone {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--brand-light);
+  color: var(--brand-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.eb-notificacao-icone svg { width: 14px; height: 14px; }
+
+/* ---------- Seções ---------- */
+.eb-secao {
+  margin-top: var(--space-xl);
+}
+.eb-secao-titulo {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--text-primary);
+}
+.eb-secao-desc {
+  margin: 0 0 var(--space-md);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.eb-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.eb-grade.quatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.eb-item {
+  padding: var(--space-lg);
+}
+.eb-item h3 {
+  font-size: 15px;
+  margin: var(--space-sm) 0 6px;
+  color: var(--text-primary);
+}
+.eb-item p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.eb-item-icone {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--brand-light);
+  color: var(--brand-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.eb-item-icone svg { width: 18px; height: 18px; }
+
+.eb-passo-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-gradient);
+  color: var(--text-on-brand);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Exemplos de planos */
+.eb-plano {
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.eb-plano-nome {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.eb-plano-preco {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.eb-plano-preco small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.eb-plano ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+.eb-plano li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 0;
+}
+.eb-plano li svg { width: 14px; height: 14px; color: var(--brand); flex: none; }
+.eb-plano.destaque { border-color: var(--brand); }
+.eb-nota-exemplo {
+  margin-top: var(--space-sm);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Faixa final */
+.eb-final {
+  margin-top: var(--space-xl);
+  padding: var(--space-xl);
+  text-align: center;
+}
+.eb-final h3 {
+  margin: var(--space-md) 0 6px;
+  font-size: var(--font-size-lg);
+  color: var(--text-primary);
+}
+.eb-final p {
+  margin: 0 auto var(--space-lg);
+  max-width: 520px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 900px) {
+  .eb-hero { grid-template-columns: 1fr; padding: var(--space-lg); }
+  .eb-hero h2 { font-size: 23px; }
+  .eb-grade, .eb-grade.quatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .eb-grade, .eb-grade.quatro { grid-template-columns: 1fr; }
+  .eb-final { padding: var(--space-lg); }
+}

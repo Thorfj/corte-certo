@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cartão fidelidade — Barbozap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app/css/global.css">
+  <link rel="stylesheet" href="/app/css/em-breve.css?v=20261218a">
+  <link rel="stylesheet" href="/app/css/responsivo.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app/js/supabase-config.js"></script>
+  <script src="/app/js/onboarding-data.js"></script>
+  <script src="/app/js/crm-global.js?v=20261218a"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+
+<body>
+  <div class="app">
+    <div id="crm-sidebar"></div>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1 class="page-title" style="margin:0">Cartão fidelidade</h1>
+      </div>
+
+      <div class="eb-pagina">
+        <!-- Topo -->
+        <section class="card eb-hero">
+          <div>
+            <span class="eb-selo"><i data-lucide="lock"></i> Em breve</span>
+            <h2>O cartão de selos agora mora no celular do cliente</h2>
+            <p>Esqueça o cartãozinho de papel que some na carteira. Cada corte vira um selo digital na Apple Wallet ou Google Wallet, e o 10º corte sai de graça. Tudo se atualiza sozinho.</p>
+            <div class="eb-hero-acoes">
+              <a class="btn btn-primary" target="_blank" rel="noopener"
+                href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20no%20Cart%C3%A3o%20fidelidade%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
+                <i data-lucide="bell"></i> Quero ser avisado
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <div class="eb-wallet" aria-label="Exemplo de cartão fidelidade na Wallet">
+              <div class="eb-wallet-topo">
+                <div class="eb-wallet-marca">
+                  <span class="eb-wallet-logo"><i data-lucide="scissors"></i></span>
+                  Sua Barbearia
+                </div>
+                <span class="eb-wallet-rotulo">Fidelidade</span>
+              </div>
+              <div class="eb-wallet-linha">
+                <div>
+                  <div class="eb-wallet-rotulo">Cliente</div>
+                  <div class="eb-wallet-valor">João Silva</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="eb-wallet-rotulo">Selos</div>
+                  <div class="eb-wallet-valor grande">7 de 10</div>
+                </div>
+              </div>
+              <div class="eb-selos" aria-hidden="true">
+                <span class="cheio"><i data-lucide="check"></i></span>
+                <span class="cheio"><i data-lucide="check"></i></span>
+                <span class="cheio"><i data-lucide="check"></i></span>
+                <span class="cheio"><i data-lucide="check"></i></span>
+                <span class="cheio"><i data-lucide="check"></i></span>
+                <span class="cheio"><i data-lucide="check"></i></span>
+                <span class="cheio"><i data-lucide="check"></i></span>
+                <span></span>
+                <span></span>
+                <span class="premio"><i data-lucide="gift"></i></span>
+              </div>
+              <div class="eb-wallet-qr" aria-hidden="true"></div>
+            </div>
+            <div class="eb-notificacao">
+              <span class="eb-notificacao-icone"><i data-lucide="gift"></i></span>
+              <div><strong>Sua Barbearia</strong>Você tem 7 de 10 selos. Faltam 3 para o corte grátis!</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Benefícios -->
+        <section class="eb-secao">
+          <p class="eb-secao-titulo">Por que usar o cartão fidelidade</p>
+          <p class="eb-secao-desc">Um motivo a mais para o cliente voltar sempre para a sua cadeira.</p>
+          <div class="eb-grade">
+            <div class="card eb-item">
+              <span class="eb-item-icone"><i data-lucide="repeat"></i></span>
+              <h3>Cliente volta mais</h3>
+              <p>Ver os selos enchendo dá vontade de completar o cartão. O intervalo entre os cortes diminui.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-item-icone"><i data-lucide="smartphone"></i></span>
+              <h3>Nunca se perde</h3>
+              <p>Fica no celular, ao lado do cartão do banco. Nada de cartão de papel amassado ou esquecido em casa.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-item-icone"><i data-lucide="bell-ring"></i></span>
+              <h3>Aviso na tela do celular</h3>
+              <p>A cada selo e quando o corte grátis é liberado, o cliente recebe um aviso na tela de bloqueio.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Como funciona -->
+        <section class="eb-secao">
+          <p class="eb-secao-titulo">Como vai funcionar</p>
+          <p class="eb-secao-desc">Sem carimbo, sem papel e sem controle manual.</p>
+          <div class="eb-grade quatro">
+            <div class="card eb-item">
+              <span class="eb-passo-num">1</span>
+              <h3>Você define a regra</h3>
+              <p>Por exemplo: a cada 10 cortes, o próximo é grátis.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-passo-num">2</span>
+              <h3>O cliente adiciona</h3>
+              <p>Ele recebe o link pelo WhatsApp e, com um toque, o cartão vai para a Wallet do celular.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-passo-num">3</span>
+              <h3>Cada corte vira selo</h3>
+              <p>Ao concluir o atendimento na agenda, ou lendo o QR code no balcão, o selo entra sozinho.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-passo-num">4</span>
+              <h3>Corte grátis liberado</h3>
+              <p>No 10º selo o cliente é avisado. Depois de usar o prêmio, o cartão recomeça sozinho.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Final -->
+        <section class="card eb-final">
+          <div class="icon-circle"><i data-lucide="lock" style="width:22px;height:22px"></i></div>
+          <h3>Estamos preparando essa novidade</h3>
+          <p>O Cartão fidelidade ainda não está liberado. Se quiser estar entre as primeiras barbearias a usar, avise a gente pelo WhatsApp.</p>
+          <a class="btn btn-primary" target="_blank" rel="noopener"
+            href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20no%20Cart%C3%A3o%20fidelidade%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
+            <i data-lucide="bell"></i> Quero ser avisado
+          </a>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    // QR code ilustrativo do cartão (desenho fixo, não é um código real)
+    (function () {
+      const mapa = "1111101100100110111011010111010101011101100000111101111101010101111100101001010101011101011100110001101010111011101";
+      document.querySelectorAll(".eb-wallet-qr").forEach((qr) => {
+        for (let i = 0; i < 49; i++) {
+          const s = document.createElement("span");
+          if (mapa[i] !== "1") s.className = "v";
+          qr.appendChild(s);
+        }
+      });
+    })();
+
+    (async () => {
+      const session = await checarSessao();
+      if (session) {
+        await aplicarTemaUsuario();
+        await carregarNomeBarbearia();
+      }
+    })();
+  </script>
+</body>
+
+</html>

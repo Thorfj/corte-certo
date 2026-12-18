@@ -8,12 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/app/css/global.css">
+  <link rel="stylesheet" href="/app/css/em-breve.css?v=20261218a">
   <link rel="stylesheet" href="/app/css/responsivo.css">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/app/js/supabase-config.js"></script>
   <script src="/app/js/onboarding-data.js"></script>
-  <script src="/app/js/crm-global.js"></script>
+  <script src="/app/js/crm-global.js?v=20261218a"></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -28,15 +29,170 @@
         <h1 class="page-title" style="margin:0">Assinaturas</h1>
       </div>
 
-      <!-- Funcionalidade em desenvolvimento -->
-      <div class="card card-centered">
-        <div class="icon-circle"><i data-lucide="lock" style="width:24px;height:24px"></i></div>
-        <p class="card-title">Em breve</p>
-        <p class="card-body">Planos mensais para os seus clientes (ex.: cortes ilimitados no mês), com cobrança automática. Estamos preparando essa novidade.</p>
+      <div class="eb-pagina">
+        <!-- Topo -->
+        <section class="card eb-hero">
+          <div>
+            <span class="eb-selo"><i data-lucide="lock"></i> Em breve</span>
+            <h2>Clientes que pagam todo mês, mesmo antes de sentar na cadeira</h2>
+            <p>Crie planos mensais de corte para os seus clientes. A cobrança cai sozinha no cartão de crédito, o dinheiro vai direto para a sua conta e cada assinante ganha uma carteirinha digital no celular.</p>
+            <div class="eb-hero-acoes">
+              <a class="btn btn-primary" target="_blank" rel="noopener"
+                href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20nas%20Assinaturas%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
+                <i data-lucide="bell"></i> Quero ser avisado
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <div class="eb-wallet" aria-label="Exemplo de carteirinha do assinante na Wallet">
+              <div class="eb-wallet-topo">
+                <div class="eb-wallet-marca">
+                  <span class="eb-wallet-logo"><i data-lucide="scissors"></i></span>
+                  Sua Barbearia
+                </div>
+                <span class="eb-wallet-status">Ativo</span>
+              </div>
+              <div class="eb-wallet-linha">
+                <div>
+                  <div class="eb-wallet-rotulo">Assinante</div>
+                  <div class="eb-wallet-valor">João Silva</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="eb-wallet-rotulo">Plano</div>
+                  <div class="eb-wallet-valor">4 cortes + barba</div>
+                </div>
+              </div>
+              <div class="eb-wallet-linha">
+                <div>
+                  <div class="eb-wallet-rotulo">Cortes restantes</div>
+                  <div class="eb-wallet-valor grande">2 de 4</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="eb-wallet-rotulo">Renova em</div>
+                  <div class="eb-wallet-valor">10/01</div>
+                </div>
+              </div>
+              <div class="eb-wallet-qr" aria-hidden="true"></div>
+            </div>
+            <div class="eb-notificacao">
+              <span class="eb-notificacao-icone"><i data-lucide="scissors"></i></span>
+              <div><strong>Sua Barbearia</strong>Corte registrado. Restam 2 cortes este mês.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Benefícios -->
+        <section class="eb-secao">
+          <p class="eb-secao-titulo">Por que oferecer assinatura</p>
+          <p class="eb-secao-desc">O cliente assinante volta com mais frequência e não troca de barbearia.</p>
+          <div class="eb-grade">
+            <div class="card eb-item">
+              <span class="eb-item-icone"><i data-lucide="trending-up"></i></span>
+              <h3>Receita garantida</h3>
+              <p>Você sabe quanto vai entrar no mês antes do mês começar, inclusive nas semanas fracas.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-item-icone"><i data-lucide="heart-handshake"></i></span>
+              <h3>Cliente fiel</h3>
+              <p>Quem já pagou o mês não vai cortar no concorrente. A frequência de visitas sobe.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-item-icone"><i data-lucide="hand-coins"></i></span>
+              <h3>Zero cobrança manual</h3>
+              <p>A cobrança é automática no cartão. Se falhar, o próprio cliente recebe o aviso para atualizar.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Como funciona -->
+        <section class="eb-secao">
+          <p class="eb-secao-titulo">Como vai funcionar</p>
+          <p class="eb-secao-desc">Do jeito Barbozap: tudo pelo WhatsApp, sem você precisar controlar planilha.</p>
+          <div class="eb-grade quatro">
+            <div class="card eb-item">
+              <span class="eb-passo-num">1</span>
+              <h3>Você cria os planos</h3>
+              <p>Escolha o nome, o preço e quantos cortes cada plano dá por mês.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-passo-num">2</span>
+              <h3>O cliente assina</h3>
+              <p>Ele recebe o link pelo WhatsApp ou pela sua página e paga com cartão de crédito.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-passo-num">3</span>
+              <h3>Ganha a carteirinha</h3>
+              <p>Com um toque, a carteirinha vai para a Apple Wallet ou Google Wallet do celular.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-passo-num">4</span>
+              <h3>Tudo se atualiza sozinho</h3>
+              <p>Ao concluir o atendimento, o corte é descontado. A renovação e os avisos também são automáticos.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Exemplos de planos -->
+        <section class="eb-secao">
+          <p class="eb-secao-titulo">Exemplos de planos</p>
+          <p class="eb-secao-desc">Você define os seus. Alguns formatos que funcionam bem:</p>
+          <div class="eb-grade">
+            <div class="card eb-plano">
+              <span class="eb-plano-nome">Corte mensal</span>
+              <span class="eb-plano-preco">R$ 89 <small>/mês</small></span>
+              <ul>
+                <li><i data-lucide="check"></i> 2 cortes no mês</li>
+                <li><i data-lucide="check"></i> Agendamento prioritário</li>
+              </ul>
+            </div>
+            <div class="card eb-plano destaque">
+              <span class="eb-plano-nome">Corte + barba</span>
+              <span class="eb-plano-preco">R$ 149 <small>/mês</small></span>
+              <ul>
+                <li><i data-lucide="check"></i> 4 cortes no mês</li>
+                <li><i data-lucide="check"></i> 4 barbas no mês</li>
+                <li><i data-lucide="check"></i> Agendamento prioritário</li>
+              </ul>
+            </div>
+            <div class="card eb-plano">
+              <span class="eb-plano-nome">Ilimitado</span>
+              <span class="eb-plano-preco">R$ 199 <small>/mês</small></span>
+              <ul>
+                <li><i data-lucide="check"></i> Cortes sem limite no mês</li>
+                <li><i data-lucide="check"></i> Agendamento prioritário</li>
+              </ul>
+            </div>
+          </div>
+          <p class="eb-nota-exemplo">Valores apenas de exemplo.</p>
+        </section>
+
+        <!-- Final -->
+        <section class="card eb-final">
+          <div class="icon-circle"><i data-lucide="lock" style="width:22px;height:22px"></i></div>
+          <h3>Estamos preparando essa novidade</h3>
+          <p>As Assinaturas ainda não estão liberadas. Se quiser estar entre as primeiras barbearias a usar, avise a gente pelo WhatsApp.</p>
+          <a class="btn btn-primary" target="_blank" rel="noopener"
+            href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20nas%20Assinaturas%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
+            <i data-lucide="bell"></i> Quero ser avisado
+          </a>
+        </section>
       </div>
     </main>
   </div>
   <script>
+    // QR code ilustrativo da carteirinha (desenho fixo, não é um código real)
+    (function () {
+      const mapa = "1111101100100110111011010111010101011101100000111101111101010101111100101001010101011101011100110001101010111011101";
+      document.querySelectorAll(".eb-wallet-qr").forEach((qr) => {
+        for (let i = 0; i < 49; i++) {
+          const s = document.createElement("span");
+          if (mapa[i] !== "1") s.className = "v";
+          qr.appendChild(s);
+        }
+      });
+    })();
+
     (async () => {
       const session = await checarSessao();
       if (session) {

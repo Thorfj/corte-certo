@@ -36,6 +36,12 @@
   ];
   const PAGINAS_RESTRITAS = NAV_ITEMS.filter((i) => i.restrito).map((i) => i.page);
 
+  // Página do menu a que o endereço pertence: /app/<pagina>/ ou uma
+  // subpasta dela (ex.: /app/landing-page/relatorio/ -> "landing-page").
+  function paginaDoMenu() {
+    return window.location.pathname.split("/").filter(Boolean)[1] || "";
+  }
+
   function montarNavHtml(acesso) {
     const itensVisiveis = NAV_ITEMS.filter((i) => acesso === "admin" || !i.restrito);
     return itensVisiveis
@@ -165,7 +171,7 @@
   }
 
   function marcarItemAtivo() {
-    const paginaAtual = window.location.pathname.split("/").filter(Boolean).pop();
+    const paginaAtual = paginaDoMenu();
     document.querySelectorAll(".nav-item[data-page]").forEach((item) => {
       item.classList.toggle("active", item.dataset.page === paginaAtual);
     });
@@ -562,7 +568,7 @@
     // Bloqueia acesso direto (por URL) a páginas restritas pro papel
     // "usuario". Isso é só uma trava de navegação — a proteção de
     // dados de verdade é a RLS do banco.
-    const paginaAtual = window.location.pathname.split("/").filter(Boolean).pop();
+    const paginaAtual = paginaDoMenu();
     if (acesso === "usuario" && PAGINAS_RESTRITAS.includes(paginaAtual)) {
       window.location.href = "/app/atendimentos/";
       return;

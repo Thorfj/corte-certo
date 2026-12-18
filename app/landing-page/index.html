@@ -10,13 +10,14 @@
   <link rel="stylesheet" href="/app/css/global.css">
   <link rel="stylesheet" href="/app/css/configuracoes.css">
   <link rel="stylesheet" href="/app/css/landing-page.css?v=20261202">
+  <link rel="stylesheet" href="/app/css/relatorio-pagina.css?v=20261218a">
   <link rel="stylesheet" href="/app/css/responsivo.css">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="/app/js/supabase-config.js"></script>
   <script src="/app/js/onboarding-data.js"></script>
-  <script src="/app/js/crm-global.js"></script>
+  <script src="/app/js/crm-global.js?v=20261218c"></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -30,6 +31,10 @@
       <div class="page-header">
         <h1 class="page-title" style="margin:0">Landing page</h1>
       </div>
+      <nav class="sub-abas" aria-label="Landing page">
+        <a class="sub-aba ativa" href="/app/landing-page/" aria-current="page"><i data-lucide="settings-2"></i> Configurar</a>
+        <a class="sub-aba" href="/app/landing-page/relatorio/"><i data-lucide="bar-chart-3"></i> Relatório</a>
+      </nav>
 
       <div class="lpc-grade">
         <!-- Formulário -->
@@ -171,7 +176,7 @@
     </main>
   </div>
   <script src="/assets/js/lp-cores.js"></script>
-  <script src="/app/js/landing-page.js?v=20261202"></script>
+  <script src="/app/js/landing-page.js?v=20261218a"></script>
 </body>
 
 </html>

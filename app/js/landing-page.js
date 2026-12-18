@@ -126,7 +126,8 @@ function mostrarDivulgar() {
   qr.innerHTML = "";
   if (typeof QRCode !== "undefined") {
     new QRCode(qr, {
-      text: url,
+      // ?o=qr: no relatório, as visitas pelo QR code aparecem separadas
+      text: `${url}?o=qr`,
       width: 200,
       height: 200,
       colorDark: "#1c1c1a",

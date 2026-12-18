@@ -548,7 +548,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       await Promise.all([
         carregarLeads(),
         // ordens (e cobranças do setup) carregam já, para o contador de novas aparecer no menu Operacional
-        window.CobrancasSetup.iniciar(supabaseCentral).then(() => window.OrdensServico.iniciar(supabaseCentral)).catch((err) => {
+        window.CobrancasSetup.iniciar(supabaseCentral)
+          .then(() => window.PedidosPlaca.iniciar(supabaseCentral))
+          .then(() => window.OrdensServico.iniciar(supabaseCentral))
+          .catch((err) => {
           console.error(err);
           document.getElementById("ordensInfo").textContent = "Falha ao carregar as ordens: " + (err.message || err);
         }),

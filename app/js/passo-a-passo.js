@@ -316,7 +316,7 @@ const PassoAPasso = (() => {
       aviso: "https://wa.me/554137952535?text=Oi!%20Vi%20o%20passo%20a%20passo%20do%20Wi-Fi%20com%20cadastro%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F",
       estado: {
         rede: "Barbearia_WiFi", senha: "corte2026",
-        aniversario: false, aceite: "Aceito receber mensagens da {barbearia} no WhatsApp", lembrar: true,
+        aceite: "Aceito receber mensagens da {barbearia} no WhatsApp", lembrar: true,
         boas: true, msg: "Oi {nome}! Que bom ter você na {barbearia}. A senha do Wi-Fi é {senha}. Quando quiser agendar o próximo corte, é só chamar aqui.",
         etiqueta: "Placa de balcão com QR e NFC", local: "Na parede da área de espera",
       },
@@ -338,9 +338,8 @@ const PassoAPasso = (() => {
         },
         {
           titulo: "Cadastro do cliente",
-          texto: "Antes de ver a senha, o cliente informa nome e WhatsApp. Você decide o que mais pedir.",
+          texto: "Antes de ver a senha, o cliente informa nome e WhatsApp e marca se aceita receber mensagens.",
           campos: [
-            { k: "aniversario", rotulo: "Pedir data de aniversário", tipo: "chave" },
             { k: "aceite", rotulo: "Texto do aceite", tipo: "texto", dica: "É o consentimento para mandar mensagens (LGPD)." },
             { k: "lembrar", rotulo: "Quem já se cadastrou vê a senha direto", tipo: "chave" },
           ],
@@ -349,7 +348,6 @@ const PassoAPasso = (() => {
             <div class="eb-celular-sub">${BARBEARIA}</div>
             <div class="eb-celular-campo">Seu nome<span>João Silva</span></div>
             <div class="eb-celular-campo">WhatsApp<span>(41) 99999-0000</span></div>
-            ${e.aniversario ? `<div class="eb-celular-campo">Aniversário<span>15/08</span></div>` : ""}
             <div class="eb-celular-aceite"><i></i> ${trocar(e.aceite)}</div>
             <div class="eb-celular-botao principal">${ic("wifi")} Liberar Wi-Fi</div>`, "Tela de cadastro"),
         },

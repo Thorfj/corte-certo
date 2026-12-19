@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa de calor da landing page — Barbozap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app/css/global.css">
+  <link rel="stylesheet" href="/app/css/relatorio-pagina.css?v=20261219a">
+  <link rel="stylesheet" href="/app/css/responsivo.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app/js/supabase-config.js"></script>
+  <script src="/app/js/onboarding-data.js"></script>
+  <script src="/app/js/crm-global.js?v=20261218c"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+
+<body>
+  <div class="app">
+    <div id="crm-sidebar"></div>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1 class="page-title" style="margin:0">Landing page</h1>
+      </div>
+      <nav class="sub-abas" aria-label="Landing page">
+        <a class="sub-aba" href="/app/landing-page/"><i data-lucide="settings-2"></i> Configurar</a>
+        <a class="sub-aba" href="/app/landing-page/relatorio/"><i data-lucide="bar-chart-3"></i> Relatório</a>
+        <a class="sub-aba ativa" href="/app/landing-page/mapa/" aria-current="page"><i data-lucide="flame"></i> Mapa de calor</a>
+      </nav>
+
+      <div class="rp mc">
+        <div class="rp-topo mc-controles">
+          <p id="mc-resumo">Carregando...</p>
+          <div class="mc-filtros">
+            <div class="rp-periodo" role="group" aria-label="Aparelho">
+              <button type="button" data-aparelho="celular" aria-pressed="true"><i data-lucide="smartphone"></i> Celular</button>
+              <button type="button" data-aparelho="computador" aria-pressed="false"><i data-lucide="monitor"></i> Computador</button>
+            </div>
+            <div class="rp-periodo" role="group" aria-label="Período">
+              <button type="button" data-dias="7" aria-pressed="false">7 dias</button>
+              <button type="button" data-dias="30" aria-pressed="true">30 dias</button>
+              <button type="button" data-dias="90" aria-pressed="false">90 dias</button>
+            </div>
+          </div>
+        </div>
+        <div id="mc-aviso"></div>
+        <div class="mc-grade">
+          <div class="card mc-previa">
+            <div class="mc-moldura" id="mc-moldura">
+              <p class="mc-carregando" id="mc-carregando">Abrindo a sua página...</p>
+              <iframe id="mc-iframe" title="Prévia da sua página com o mapa de calor" tabindex="-1"></iframe>
+            </div>
+          </div>
+          <div class="mc-lateral" id="mc-lateral"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="/app/js/mapa-calor.js?v=20261219a"></script>
+  <script>
+    (async () => {
+      const session = await checarSessao();
+      if (session) {
+        await aplicarTemaUsuario();
+        await carregarNomeBarbearia();
+        await MapaCalor.iniciar();
+      }
+    })();
+  </script>
+</body>
+
+</html>

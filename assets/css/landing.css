@@ -527,3 +527,35 @@ a.lp-chip:hover {
     font-size: 40px;
   }
 }
+
+/* "Adicionar à agenda" depois de agendar */
+.lp-calendario {
+  display: grid;
+  gap: 8px;
+  max-width: 340px;
+  margin: 18px auto 0;
+}
+.lp-calendario:empty { display: none; }
+.lp-calendario-dica {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0 0 4px;
+}
+.lp-cal-btn {
+  display: block;
+  padding: 13px 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--lp-borda-botao, transparent);
+  background: var(--green);
+  color: var(--lp-sobre-destaque, #fff);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+}
+.lp-cal-btn.secundario {
+  background: transparent;
+  border-color: var(--lp-destaque-texto, var(--green));
+  color: var(--lp-destaque-texto, var(--green));
+}
+.lp-cal-btn:focus-visible { outline: 2px solid var(--lp-destaque-texto, var(--green)); outline-offset: 2px; }

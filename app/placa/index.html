@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/app/css/global.css">
   <link rel="stylesheet" href="/app/css/em-breve.css?v=20261218c">
-  <link rel="stylesheet" href="/app/css/relatorio-pagina.css?v=20261218a">
+  <link rel="stylesheet" href="/app/css/relatorio-pagina.css?v=20261219a">
   <link rel="stylesheet" href="/app/css/responsivo.css">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -32,6 +32,7 @@
       <nav class="sub-abas" aria-label="Placa">
         <a class="sub-aba ativa" href="/app/placa/" aria-current="page"><i data-lucide="settings-2"></i> Apresentação</a>
         <a class="sub-aba" href="/app/placa/relatorio/"><i data-lucide="bar-chart-3"></i> Relatório</a>
+        <a class="sub-aba" href="/app/placa/mapa/"><i data-lucide="flame"></i> Mapa de calor</a>
       </nav>
 
       <div class="eb-pagina">
@@ -40,7 +41,7 @@
           <div>
             <span class="eb-selo"><i data-lucide="lock"></i> Em breve</span>
             <h2>Uma plaquinha no balcão que trabalha pela sua barbearia</h2>
-            <p>O cliente termina o corte, encosta o celular na plaquinha (NFC) ou aponta a câmera para o QR code e cai numa página da sua barbearia. Com um toque ele avalia no Google, segue no Instagram ou já agenda o próximo corte.</p>
+            <p>O cliente termina o corte, encosta o celular na plaquinha (NFC) ou aponta a câmera para o QR code e cai numa página da sua barbearia. Com um toque ele avalia a barbearia no Google ou segue o seu Instagram.</p>
             <div class="eb-hero-acoes">
               <a class="btn btn-primary" target="_blank" rel="noopener"
                 href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20na%20Placa%20com%20QR%20code%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
@@ -69,8 +70,6 @@
                 <div class="eb-celular-sub">Obrigado pela visita!</div>
                 <div class="eb-celular-botao principal"><i data-lucide="star"></i> Avaliar no Google</div>
                 <div class="eb-celular-botao"><i data-lucide="camera"></i> Seguir no Instagram</div>
-                <div class="eb-celular-botao"><i data-lucide="calendar-check"></i> Agendar o próximo</div>
-                <div class="eb-celular-botao"><i data-lucide="map-pin"></i> Como chegar</div>
               </div>
             </div>
           </div>
@@ -80,7 +79,7 @@
         <section class="eb-secao">
           <p class="eb-secao-titulo">Por que ter a placa no balcão</p>
           <p class="eb-secao-desc">A melhor hora de pedir uma avaliação é logo depois do corte, quando o cliente está satisfeito.</p>
-          <div class="eb-grade quatro">
+          <div class="eb-grade">
             <div class="card eb-item">
               <span class="eb-item-icone"><i data-lucide="star"></i></span>
               <h3>Mais avaliações no Google</h3>
@@ -90,11 +89,6 @@
               <span class="eb-item-icone"><i data-lucide="camera"></i></span>
               <h3>Mais seguidores</h3>
               <p>O cliente segue o seu Instagram na hora e passa a ver os seus cortes e novidades.</p>
-            </div>
-            <div class="card eb-item">
-              <span class="eb-item-icone"><i data-lucide="calendar-check"></i></span>
-              <h3>Próximo corte garantido</h3>
-              <p>Ele já sai da cadeira com o próximo horário marcado pelo WhatsApp.</p>
             </div>
             <div class="card eb-item">
               <span class="eb-item-icone"><i data-lucide="nfc"></i></span>
@@ -112,7 +106,7 @@
             <div class="card eb-item">
               <span class="eb-passo-num">1</span>
               <h3>Escolha os botões</h3>
-              <p>Google, Instagram, agendamento pelo WhatsApp, localização ou outro link que for importante para você.</p>
+              <p>Avaliação no Google, Instagram ou outro link que for importante para você.</p>
             </div>
             <div class="card eb-item">
               <span class="eb-passo-num">2</span>

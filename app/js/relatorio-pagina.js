@@ -11,6 +11,7 @@ window.RelatorioPagina = (function () {
   const SITE = "https://barbozap.com.br";
 
   const BOTOES = {
+    google: "Avaliar no Google",
     agendar: "Agendar horário",
     whatsapp: "WhatsApp",
     instagram: "Instagram",
@@ -144,7 +145,19 @@ window.RelatorioPagina = (function () {
             <p class="rp-numero-valor">${num(visitantes)}</p>
             <p class="rp-numero-extra">celulares ou computadores</p>
           </div>
+          ${
+            modo === "exemplo"
+              ? `<div class="card rp-numero">
+            <p class="rp-numero-rotulo">Foram avaliar no Google</p>
+            <p class="rp-numero-valor">${num(d.por_botao?.google)}</p>
+            <p class="rp-numero-extra">tocaram em "Avaliar no Google"</p>
+          </div>
           <div class="card rp-numero">
+            <p class="rp-numero-rotulo">Foram ao Instagram</p>
+            <p class="rp-numero-valor">${num(d.por_botao?.instagram)}</p>
+            <p class="rp-numero-extra">tocaram em "Seguir no Instagram"</p>
+          </div>`
+              : `<div class="card rp-numero">
             <p class="rp-numero-rotulo">Cliques em "Agendar"</p>
             <p class="rp-numero-valor">${num(d.cliques_agendar)}</p>
             <p class="rp-numero-extra">quiseram marcar horário</p>
@@ -153,7 +166,8 @@ window.RelatorioPagina = (function () {
             <p class="rp-numero-rotulo">Agendamentos pela página</p>
             <p class="rp-numero-valor">${num(d.agendamentos)}</p>
             <p class="rp-numero-extra">${visitantes ? `${conversao.toLocaleString("pt-BR")}% de quem visitou` : "horários marcados na página"}</p>
-          </div>
+          </div>`
+          }
         </div>
 
         <section class="card rp-card">
@@ -235,10 +249,8 @@ window.RelatorioPagina = (function () {
       agendamentos: Math.round(visitas * 0.07),
       por_dia: porDia,
       por_botao: {
-        instagram: Math.round(visitas * 0.3),
-        agendar: Math.round(visitas * 0.22),
-        mapa: Math.round(visitas * 0.12),
-        whatsapp: Math.round(visitas * 0.08),
+        google: Math.round(visitas * 0.34),
+        instagram: Math.round(visitas * 0.27),
       },
       por_origem: { placa_nfc: Math.round(visitas * 0.55), placa_qr: Math.round(visitas * 0.45) },
     };
@@ -248,7 +260,7 @@ window.RelatorioPagina = (function () {
     if (modo === "exemplo") {
       return renderizar(
         exemplo(dias),
-        `<div class="rp-aviso"><i data-lucide="lock"></i><div><strong>Exemplo do relatório da Placa.</strong> Quando a sua placa estiver no balcão, aqui vão aparecer quantas pessoas encostaram o celular (NFC) ou leram o QR code, e em qual botão tocaram depois do corte.</div></div>`,
+        `<div class="rp-aviso"><i data-lucide="lock"></i><div><strong>Exemplo do relatório da Placa.</strong> Quando a sua placa estiver no balcão, aqui vão aparecer quantas pessoas encostaram o celular (NFC) ou leram o QR code, e quantas foram avaliar no Google ou seguir o Instagram depois do corte.</div></div>`,
       );
     }
     raiz.setAttribute("aria-busy", "true");

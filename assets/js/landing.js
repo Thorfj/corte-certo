@@ -21,7 +21,7 @@ const escapar = (t) =>
 // origem e um código aleatório do aparelho; nada que identifique a pessoa).
 const ORIGENS = ["bio", "instagram", "google", "whatsapp", "placa_qr", "placa_nfc", "direto", "outro"];
 const APELIDOS_ORIGEM = { qr: "placa_qr", nfc: "placa_nfc", insta: "instagram", ig: "instagram", wpp: "whatsapp", zap: "whatsapp" };
-const rastreio = { slug: null, origem: "direto", visitante: null };
+const rastreio = { slug: null, origem: "direto", visitante: null, previa: false };
 
 function lerOrigem() {
   const param = String(new URLSearchParams(window.location.search).get("o") || "").toLowerCase();
@@ -52,7 +52,7 @@ function idVisitante() {
 }
 
 function registrarEvento(tipo, alvo) {
-  if (!rastreio.slug || !clienteSupabase) return;
+  if (!rastreio.slug || !clienteSupabase || rastreio.previa) return;
   clienteSupabase
     .rpc("pagina_registrar_evento", {
       p_slug: rastreio.slug,
@@ -78,6 +78,68 @@ function ligarRastreioDeCliques() {
     else if (el.matches(".lp-hora")) alvo = "horario";
     if (alvo) registrarEvento("clique", alvo);
   });
+}
+
+// ---------- Mapa de calor e rolagem ----------
+// Toque: o bloco (data-mapa) e a posição relativa dentro dele (0 a 1).
+// Rolagem: até quantos % da página o visitante chegou. Vai em lotes,
+// e o resto sai quando a pessoa troca de aba ou fecha a página.
+const mapaCalor = { fila: [], profundidade: 0, enviada: -1, timer: null };
+
+function aparelhoAtual() {
+  return window.innerWidth < 768 ? "celular" : "computador";
+}
+
+function enviarInteracoes() {
+  if (!rastreio.slug || rastreio.previa) return;
+  const itens = mapaCalor.fila.splice(0, 49);
+  if (mapaCalor.profundidade > mapaCalor.enviada) {
+    itens.push({ tipo: "rolagem", profundidade: mapaCalor.profundidade });
+    mapaCalor.enviada = mapaCalor.profundidade;
+  }
+  if (!itens.length) return;
+  fetch(`${SUPABASE_URL}/rest/v1/rpc/pagina_registrar_interacoes`, {
+    method: "POST",
+    keepalive: true,
+    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      p_slug: rastreio.slug,
+      p_visitante: rastreio.visitante,
+      p_aparelho: aparelhoAtual(),
+      p_itens: itens,
+    }),
+  }).catch(() => {});
+}
+
+function medirRolagem() {
+  const total = document.documentElement.scrollHeight;
+  if (!total) return;
+  const vista = Math.round(((window.scrollY + window.innerHeight) / total) * 100);
+  mapaCalor.profundidade = Math.max(mapaCalor.profundidade, Math.min(100, vista));
+}
+
+function ligarMapaDeCalor() {
+  document.addEventListener("click", (e) => {
+    const bloco = e.target.closest && e.target.closest("[data-mapa]");
+    if (!bloco) return;
+    const r = bloco.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const limitar = (v) => Math.min(1, Math.max(0, v));
+    mapaCalor.fila.push({
+      tipo: "toque",
+      bloco: bloco.dataset.mapa,
+      x: Math.round(limitar((e.clientX - r.left) / r.width) * 1000) / 1000,
+      y: Math.round(limitar((e.clientY - r.top) / r.height) * 1000) / 1000,
+    });
+    if (mapaCalor.fila.length >= 10) enviarInteracoes();
+  });
+  window.addEventListener("scroll", medirRolagem, { passive: true });
+  medirRolagem();
+  mapaCalor.timer = setInterval(enviarInteracoes, 20000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") enviarInteracoes();
+  });
+  window.addEventListener("pagehide", enviarInteracoes);
 }
 
 function lerSlug() {
@@ -516,6 +578,8 @@ function naoEncontrada() {
 
   // a origem (?o=bio, ?o=qr...) é lida antes de limpar o endereço
   rastreio.origem = lerOrigem();
+  // ?mapa=1: prévia aberta pelo painel (aba Mapa de calor), não conta nada
+  rastreio.previa = new URLSearchParams(window.location.search).get("mapa") === "1";
 
   // mostra o endereço bonito (/b/<link>) mesmo quando veio pelo 404.html
   if (window.location.pathname !== `/b/${slug}` || window.location.search) {
@@ -530,7 +594,11 @@ function naoEncontrada() {
     rastreio.slug = slug;
     rastreio.visitante = idVisitante();
     registrarEvento("visita");
-    ligarRastreioDeCliques();
+    if (!rastreio.previa) {
+      ligarRastreioDeCliques();
+      // espera a página montar para medir a rolagem inicial
+      setTimeout(ligarMapaDeCalor, 300);
+    }
   } catch (err) {
     console.error(err);
     naoEncontrada();

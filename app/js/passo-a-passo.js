@@ -307,7 +307,7 @@ const PassoAPasso = (() => {
         { icone: "scissors", quando: "Fim do corte", titulo: "O cliente está satisfeito", texto: "Na hora de pagar, ele vê a placa no balcão. Você ou a equipe podem lembrar: \"se gostou, avalia a gente\"." },
         { icone: "nfc", quando: "Na hora", titulo: "Encosta ou aponta", texto: "Ele encosta o celular na placa ou aponta a câmera. A página da barbearia abre sem instalar nada." },
         { icone: "star", quando: "Um toque", titulo: "Avalia no Google", texto: "O botão abre direto a tela de avaliação da barbearia. Também dá para seguir o Instagram." },
-        { icone: "bar-chart-3", quando: "No painel", titulo: "Você acompanha", texto: "No Relatório você vê quantas pessoas usaram a placa e quantas foram avaliar. No Mapa de calor, onde elas tocam." },
+        { icone: "bar-chart-3", quando: "No painel", titulo: "Você acompanha", texto: "No Relatório você vê quantas pessoas usaram a placa e quantas foram avaliar." },
       ],
     },
 

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wi-Fi — Barbozap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app/css/global.css">
+  <link rel="stylesheet" href="/app/css/em-breve.css?v=20261219c">
+  <link rel="stylesheet" href="/app/css/responsivo.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app/js/supabase-config.js"></script>
+  <script src="/app/js/onboarding-data.js"></script>
+  <script src="/app/js/crm-global.js?v=20261219b"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+
+<body>
+  <div class="app">
+    <div id="crm-sidebar"></div>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1 class="page-title" style="margin:0">Wi-Fi</h1>
+      </div>
+
+      <div class="eb-pagina">
+        <!-- Topo -->
+        <section class="card eb-hero">
+          <div>
+            <span class="eb-selo"><i data-lucide="lock"></i> Em breve</span>
+            <h2>O Wi-Fi da barbearia vira cadastro de cliente</h2>
+            <p>O cliente encosta o celular na placa (NFC) ou lê o QR code, informa nome e WhatsApp e recebe a senha do Wi-Fi na hora. Ele entra sozinho nos seus Contatos, pronto para receber lembretes e o pedido de avaliação. Funciona com o Wi-Fi que você já tem, sem trocar o roteador.</p>
+            <div class="eb-hero-acoes">
+              <a class="btn btn-primary" target="_blank" rel="noopener"
+                href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20no%20Wi-Fi%20com%20cadastro%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
+                <i data-lucide="bell"></i> Quero ser avisado
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <div class="eb-celular-par" aria-label="Exemplo da página do Wi-Fi no celular do cliente">
+              <div>
+                <div class="eb-celular">
+                  <div class="eb-celular-tela">
+                    <span class="eb-wallet-logo"><i data-lucide="wifi"></i></span>
+                    <div class="eb-celular-nome">Wi-Fi grátis</div>
+                    <div class="eb-celular-sub">Sua Barbearia</div>
+                    <div class="eb-celular-campo">Seu nome<span>João Silva</span></div>
+                    <div class="eb-celular-campo">WhatsApp<span>(41) 99999-0000</span></div>
+                    <div class="eb-celular-aceite"><i></i> Aceito receber mensagens da Sua Barbearia no WhatsApp</div>
+                    <div class="eb-celular-botao principal"><i data-lucide="wifi"></i> Liberar Wi-Fi</div>
+                  </div>
+                </div>
+                <p class="eb-celular-rotulo">1. Cadastro</p>
+              </div>
+              <div>
+                <div class="eb-celular">
+                  <div class="eb-celular-tela">
+                    <span class="eb-wallet-logo"><i data-lucide="check"></i></span>
+                    <div class="eb-celular-nome">Pronto, João!</div>
+                    <div class="eb-celular-sub">Conecte na rede abaixo</div>
+                    <div class="eb-celular-senha">Rede<strong>Barbearia_WiFi</strong></div>
+                    <div class="eb-celular-senha">Senha<strong>corte2026</strong></div>
+                    <div class="eb-celular-botao principal" style="margin-top:8px"><i data-lucide="copy"></i> Copiar senha</div>
+                  </div>
+                </div>
+                <p class="eb-celular-rotulo">2. Senha liberada</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Como funciona -->
+        <section class="eb-secao">
+          <p class="eb-secao-titulo">Como vai funcionar</p>
+          <p class="eb-secao-desc">Do balcão para os seus Contatos, sem você digitar nada.</p>
+          <div class="eb-grade quatro">
+            <div class="card eb-item">
+              <span class="eb-passo-num">1</span>
+              <h3>Encosta ou aponta</h3>
+              <p>O cliente encosta o celular na placa (NFC) ou aponta a câmera para o QR code. Funciona em iPhone e Android.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-passo-num">2</span>
+              <h3>Faz o cadastro</h3>
+              <p>Informa nome e WhatsApp e marca se aceita receber mensagens. Quem já é cliente é reconhecido pelo número, sem duplicar.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-passo-num">3</span>
+              <h3>Recebe a senha</h3>
+              <p>A rede e a senha aparecem na tela, com o botão "Copiar". É só colar nos ajustes de Wi-Fi do celular.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-passo-num">4</span>
+              <h3>Entra nos Contatos</h3>
+              <p>O cliente vai para os seus Contatos e, se aceitou, recebe a mensagem de boas-vindas no WhatsApp.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Configuração (prévia bloqueada) -->
+        <section class="eb-secao">
+          <p class="eb-secao-titulo">Configuração</p>
+          <p class="eb-secao-desc">É aqui que você vai configurar o Wi-Fi quando a função for liberada.</p>
+          <div class="card eb-config">
+            <form onsubmit="return false" aria-label="Configuração do Wi-Fi (bloqueada)">
+              <div class="field">
+                <label for="wf-rede">Nome da rede (Wi-Fi)</label>
+                <input type="text" id="wf-rede" placeholder="Ex.: Barbearia_WiFi" disabled>
+              </div>
+              <div class="field">
+                <label for="wf-senha">Senha do Wi-Fi</label>
+                <input type="text" id="wf-senha" placeholder="A senha que aparece para o cliente" disabled>
+                <p class="field-hint">Dica: troque de vez em quando. A página já passa a mostrar a nova senha.</p>
+              </div>
+              <div class="field">
+                <label for="wf-mensagem">Mensagem de boas-vindas no WhatsApp</label>
+                <textarea id="wf-mensagem" rows="3" disabled>Oi, {nome}! Que bom ter você aqui na {barbearia}. Aproveite o Wi-Fi! Depois do corte, conta pra gente o que achou?</textarea>
+                <p class="field-hint">Vai só para quem aceitou receber mensagens. Uma por visita, no máximo.</p>
+              </div>
+              <div class="eb-config-linha">
+                <div><strong>Mandar boas-vindas no WhatsApp</strong>Para quem marcar o aceite no cadastro.</div>
+                <span class="eb-chave" aria-hidden="true"></span>
+              </div>
+              <div class="eb-config-linha">
+                <div><strong>Lembrar quem já se cadastrou</strong>Na próxima visita, o cliente libera o Wi-Fi com um toque.</div>
+                <span class="eb-chave" aria-hidden="true"></span>
+              </div>
+              <div class="eb-config-acoes">
+                <button type="button" class="btn btn-primary" disabled><i data-lucide="lock"></i> Salvar configuração</button>
+                <button type="button" class="btn" disabled><i data-lucide="qr-code"></i> Baixar QR code do Wi-Fi</button>
+              </div>
+            </form>
+
+            <div>
+              <div class="eb-wallet" aria-label="Exemplo da etiqueta do Wi-Fi no balcão" style="text-align:center">
+                <span class="eb-wallet-logo" style="margin:0 auto 8px"><i data-lucide="wifi"></i></span>
+                <div class="eb-wallet-valor">Wi-Fi grátis</div>
+                <div class="eb-wallet-rotulo" style="margin-top:4px">Aproxime o celular ou aponte a câmera</div>
+                <div class="eb-wallet-qr" aria-hidden="true"></div>
+                <div class="eb-wallet-rotulo" style="margin-top:10px"><i data-lucide="nfc" style="width:11px;height:11px;vertical-align:-1px"></i> NFC · Sua Barbearia</div>
+              </div>
+              <p class="eb-celular-rotulo">A etiqueta pode ficar na Placa do balcão ou num adesivo próprio.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cuidados -->
+        <section class="eb-secao">
+          <p class="eb-secao-titulo">Pensado para o dia a dia</p>
+          <p class="eb-secao-desc">Do jeito certo para a barbearia e para o cliente.</p>
+          <div class="eb-grade">
+            <div class="card eb-item">
+              <span class="eb-item-icone"><i data-lucide="shield-check"></i></span>
+              <h3>Dentro da LGPD</h3>
+              <p>O cliente decide se quer receber mensagens. Quem não marcar o aceite também usa o Wi-Fi, só não recebe mensagem.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-item-icone"><i data-lucide="router"></i></span>
+              <h3>Sem trocar o roteador</h3>
+              <p>Funciona com o Wi-Fi que a barbearia já tem. Você só informa o nome da rede e a senha.</p>
+            </div>
+            <div class="card eb-item">
+              <span class="eb-item-icone"><i data-lucide="users"></i></span>
+              <h3>Base de clientes que cresce</h3>
+              <p>Até quem chegou sem agendar entra nos Contatos e passa a receber lembretes e o pedido de avaliação.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Final -->
+        <section class="card eb-final">
+          <div class="icon-circle"><i data-lucide="lock" style="width:22px;height:22px"></i></div>
+          <h3>Estamos preparando essa novidade</h3>
+          <p>O Wi-Fi com cadastro ainda não está liberado. Se quiser estar entre as primeiras barbearias a usar, avise a gente pelo WhatsApp.</p>
+          <a class="btn btn-primary" target="_blank" rel="noopener"
+            href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20no%20Wi-Fi%20com%20cadastro%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
+            <i data-lucide="bell"></i> Quero ser avisado
+          </a>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    // QR code ilustrativo (desenho fixo, não é um código real)
+    (function () {
+      const mapa = "1111101100100110111011010111010101011101100000111101111101010101111100101001010101011101011100110001101010111011101";
+      document.querySelectorAll(".eb-wallet-qr").forEach((qr) => {
+        for (let i = 0; i < 49; i++) {
+          const s = document.createElement("span");
+          if (mapa[i] !== "1") s.className = "v";
+          qr.appendChild(s);
+        }
+      });
+    })();
+
+    (async () => {
+      const session = await checarSessao();
+      if (session) {
+        await aplicarTemaUsuario();
+        await carregarNomeBarbearia();
+      }
+    })();
+  </script>
+</body>
+
+</html>

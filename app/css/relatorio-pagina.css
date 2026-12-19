@@ -219,8 +219,9 @@
   .rp-barra-linha { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 36px; }
   .rp-link { grid-template-columns: 1fr auto; }
   .rp-link span { grid-column: 1 / -1; }
-  .sub-abas { display: flex; }
-  .sub-aba { flex: 1; justify-content: center; padding: 7px 8px; font-size: 12.5px; white-space: nowrap; gap: 4px; }
+  .sub-abas { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .sub-abas::-webkit-scrollbar { display: none; }
+  .sub-aba { flex: 1 0 auto; justify-content: center; padding: 7px 8px; font-size: 12.5px; white-space: nowrap; gap: 4px; }
   .sub-aba svg { width: 13px; height: 13px; }
 }
 

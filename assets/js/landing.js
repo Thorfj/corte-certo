@@ -453,6 +453,7 @@ async function confirmarAgendamento(e) {
       com ${escapar(data.profissional)}<br>
       ${escapar(escolhidos.map((s) => s.nome).join(" + "))} · ${moeda(data.total)}
       ${agenda.pagina.agendamento_online ? "<br><small>Você vai receber a confirmação no WhatsApp agora e um lembrete antes do horário.</small>" : ""}`;
+    montarCalendario(data, escolhidos);
     mostrar("lp-agenda-passos", false);
     mostrar("lp-sucesso", true);
     registrarEvento("clique", "agendou");
@@ -464,6 +465,46 @@ async function confirmarAgendamento(e) {
     btn.disabled = false;
     btn.textContent = "Confirmar agendamento";
   }
+}
+
+// "Adicionar à agenda": no iPhone o .ics abre "Adicionar ao Calendário" (o
+// horário aparece no app Calendário e no CarPlay, com a rota até a barbearia);
+// nos outros celulares o Google Agenda funciona melhor.
+function montarCalendario(reserva, escolhidos) {
+  const el = document.getElementById("lp-calendario");
+  if (!el) return;
+  const p = agenda.pagina;
+  const [ano, mes, dia] = String(reserva.data).split("-").map(Number);
+  const [hh, mm] = String(reserva.horario).split(":").map(Number);
+  if (!ano || !mes || !dia || isNaN(hh) || isNaN(mm)) { el.innerHTML = ""; return; }
+  const minutos = Math.min(600, Math.max(5, Number(reserva.duracao) || 30));
+  const ids = escolhidos.map((s) => s.id).join(",");
+
+  const ics = `${SUPABASE_URL}/functions/v1/agenda-ics?` + new URLSearchParams({
+    s: p.slug, d: reserva.data, h: reserva.horario, m: String(minutos), sv: ids,
+  });
+
+  const dois = (n) => String(n).padStart(2, "0");
+  const local = (d) => `${d.getUTCFullYear()}${dois(d.getUTCMonth() + 1)}${dois(d.getUTCDate())}T${dois(d.getUTCHours())}${dois(d.getUTCMinutes())}00`;
+  const inicio = new Date(Date.UTC(ano, mes - 1, dia, hh, mm));
+  const fim = new Date(inicio.getTime() + minutos * 60000);
+  const nome = p.empresa || p.nome || "Barbearia";
+  const google = "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+    action: "TEMPLATE",
+    text: `${escolhidos.map((s) => s.nome).join(" + ") || "Horário"} · ${nome}`,
+    dates: `${local(inicio)}/${local(fim)}`,
+    ctz: "America/Sao_Paulo",
+    location: p.endereco || "",
+    details: `Seu horário na ${nome}.`,
+  });
+
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const botaoIcs = (classe) => `<a class="${classe}" href="${escapar(ics)}">${ios ? "Adicionar ao calendário do iPhone" : "Outro calendário"}</a>`;
+  const botaoGoogle = (classe) => `<a class="${classe}" href="${escapar(google)}" target="_blank" rel="noopener">Adicionar ao Google Agenda</a>`;
+  el.innerHTML = `
+    <p class="lp-calendario-dica">Salve na sua agenda para não esquecer${p.endereco ? ". O endereço já vai junto, é só tocar para abrir a rota" : ""}.</p>
+    ${ios ? botaoIcs("lp-cal-btn") + botaoGoogle("lp-cal-btn secundario") : botaoGoogle("lp-cal-btn") + botaoIcs("lp-cal-btn secundario")}`;
 }
 
 function renderizar(p) {

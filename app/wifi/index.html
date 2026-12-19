@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/app/css/global.css">
   <link rel="stylesheet" href="/app/css/relatorio-pagina.css?v=20261220a">
-  <link rel="stylesheet" href="/app/css/em-breve.css?v=20261220a">
+  <link rel="stylesheet" href="/app/css/em-breve.css?v=20261220b">
   <link rel="stylesheet" href="/app/css/responsivo.css">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -47,6 +47,7 @@
                 href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20no%20Wi-Fi%20com%20cadastro%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
                 <i data-lucide="bell"></i> Quero ser avisado
               </a>
+              <button type="button" class="btn" disabled title="Em breve"><i data-lucide="lock"></i> Quero solicitar a placa do Wi-Fi</button>
             </div>
           </div>
 
@@ -142,6 +143,7 @@
               <div class="eb-config-acoes">
                 <button type="button" class="btn btn-primary" disabled><i data-lucide="lock"></i> Salvar configuração</button>
                 <button type="button" class="btn" disabled><i data-lucide="qr-code"></i> Baixar QR code do Wi-Fi</button>
+                <button type="button" class="btn" disabled title="Em breve"><i data-lucide="package"></i> Pedir a placa pronta</button>
               </div>
             </form>
 
@@ -153,7 +155,7 @@
                 <div class="eb-wallet-qr" aria-hidden="true"></div>
                 <div class="eb-wallet-rotulo" style="margin-top:10px"><i data-lucide="nfc" style="width:11px;height:11px;vertical-align:-1px"></i> NFC · Sua Barbearia</div>
               </div>
-              <p class="eb-celular-rotulo">A etiqueta pode ficar na Placa do balcão ou num adesivo próprio.</p>
+              <p class="eb-celular-rotulo">Você pode imprimir o QR code ou pedir a placa pronta: a gente imprime o QR code, grava o NFC e envia para a barbearia.</p>
             </div>
           </div>
         </section>
@@ -186,10 +188,13 @@
           <div class="icon-circle"><i data-lucide="lock" style="width:22px;height:22px"></i></div>
           <h3>Estamos preparando essa novidade</h3>
           <p>O Wi-Fi com cadastro ainda não está liberado. Se quiser estar entre as primeiras barbearias a usar, avise a gente pelo WhatsApp.</p>
-          <a class="btn btn-primary" target="_blank" rel="noopener"
-            href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20no%20Wi-Fi%20com%20cadastro%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
-            <i data-lucide="bell"></i> Quero ser avisado
-          </a>
+          <div class="eb-hero-acoes">
+            <a class="btn btn-primary" target="_blank" rel="noopener"
+              href="https://wa.me/554137952535?text=Oi!%20Tenho%20interesse%20no%20Wi-Fi%20com%20cadastro%20do%20Barbozap.%20Me%20avisa%20quando%20liberar%3F">
+              <i data-lucide="bell"></i> Quero ser avisado
+            </a>
+            <button type="button" class="btn" disabled title="Em breve"><i data-lucide="lock"></i> Quero solicitar a placa do Wi-Fi</button>
+          </div>
         </section>
       </div>
     </main>

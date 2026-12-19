@@ -318,7 +318,7 @@ const PassoAPasso = (() => {
         rede: "Barbearia_WiFi", senha: "corte2026",
         aniversario: false, aceite: "Aceito receber mensagens da {barbearia} no WhatsApp", lembrar: true,
         boas: true, msg: "Oi {nome}! Que bom ter você na {barbearia}. A senha do Wi-Fi é {senha}. Quando quiser agendar o próximo corte, é só chamar aqui.",
-        etiqueta: "QR code e NFC (a gente envia)", local: "Na parede da área de espera",
+        etiqueta: "Placa de balcão com QR e NFC", local: "Na parede da área de espera",
       },
       passos: [
         {
@@ -365,14 +365,16 @@ const PassoAPasso = (() => {
             : `<div class="pp-info"><span class="pp-info-icone">${ic("message-circle-off")}</span><strong>Sem mensagem</strong><p>O cliente entra nos Contatos, mas não recebe a boas-vindas.</p></div>`,
         },
         {
-          titulo: "Etiqueta e onde colocar",
-          texto: "O acesso ao cadastro fica numa etiqueta com QR code e NFC. Escolha o tipo e o lugar.",
+          titulo: "Placa e onde colocar",
+          texto: "O acesso ao cadastro fica numa placa ou adesivo com QR code e NFC. Você pode pedir pronto ou só imprimir o QR code.",
           campos: [
-            { k: "etiqueta", rotulo: "Tipo de etiqueta", tipo: "select", opcoes: ["QR code e NFC (a gente envia)", "Só QR code (eu imprimo)"] },
-            { k: "local", rotulo: "Onde vai ficar", tipo: "select", opcoes: ["Na parede da área de espera", "No balcão, junto da Placa", "No espelho de cada cadeira"] },
+            { k: "etiqueta", rotulo: "O que você quer usar", tipo: "select", opcoes: ["Placa de balcão com QR e NFC", "Adesivo com QR e NFC", "Só o QR code (eu imprimo)"], dica: "A placa e o adesivo a gente envia prontos." },
+            { k: "local", rotulo: "Onde vai ficar", tipo: "select", opcoes: ["Na parede da área de espera", "No balcão", "No espelho de cada cadeira"] },
           ],
           dica: "O melhor lugar é onde o cliente espera. É ali que ele pega o celular.",
-          previa: (e) => `<div class="eb-wallet pp-etiqueta" aria-label="Exemplo da etiqueta do Wi-Fi">
+          previa: (e) => e.etiqueta.startsWith("Placa") ? `<div class="pp-previa-par"><div class="eb-placa-cena"><div class="eb-placa"><div class="eb-placa-face"><span class="eb-wallet-logo">${ic("wifi")}</span><div class="eb-placa-titulo">Wi-Fi grátis<br>Aproxime ou aponte a câmera</div>${qr()}<div class="eb-placa-rodape">${ic("nfc")} NFC · ${BARBEARIA}</div></div><div class="eb-placa-base"></div></div></div>
+            <div class="pp-info"><span class="pp-info-icone">${ic("package")}</span><strong>Placa pronta</strong><p>A gente imprime o QR code, grava o NFC, monta a placa e envia para a barbearia.</p><p class="pp-etiqueta-local-claro">${ic("map-pin")} ${esc(e.local)}</p><button type="button" class="btn btn-secondary pp-pedir" disabled title="Em breve">${ic("lock")} Pedir a placa</button></div></div>`
+            : `<div class="eb-wallet pp-etiqueta" aria-label="Exemplo da etiqueta do Wi-Fi">
             <span class="eb-wallet-logo">${ic("wifi")}</span>
             <div class="eb-placa-titulo">Wi-Fi grátis</div>
             <div class="pp-etiqueta-sub">${e.etiqueta.startsWith("Só") ? "Aponte a câmera" : "Aproxime ou aponte a câmera"}</div>
@@ -383,7 +385,7 @@ const PassoAPasso = (() => {
         },
       ],
       pratica: [
-        { icone: "armchair", quando: "Na espera", titulo: "O cliente pega o celular", texto: "Enquanto espera, vê a etiqueta \"Wi-Fi grátis\" e aponta a câmera ou encosta o celular." },
+        { icone: "armchair", quando: "Na espera", titulo: "O cliente pega o celular", texto: "Enquanto espera, vê a placa \"Wi-Fi grátis\" e aponta a câmera ou encosta o celular." },
         { icone: "user-plus", quando: "Em 10 segundos", titulo: "Faz o cadastro", texto: "Informa nome e WhatsApp e marca o aceite. Quem já é cliente é reconhecido pelo número, sem duplicar." },
         { icone: "wifi", quando: "Na hora", titulo: "Recebe a senha", texto: "A rede e a senha aparecem com o botão \"Copiar\". É só colar nos ajustes de Wi-Fi." },
         { icone: "message-circle", quando: "Logo depois", titulo: "Boas-vindas no WhatsApp", texto: "Se aceitou, recebe a sua mensagem. A conversa já fica aberta para agendar o próximo corte." },

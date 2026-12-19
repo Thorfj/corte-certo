@@ -804,3 +804,7 @@
   .pp-previa { padding: var(--space-md) var(--space-sm); }
   .pp-nav .btn { flex: 1; justify-content: center; }
 }
+.pp-etiqueta-local-claro { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+.pp-etiqueta-local-claro svg { width: 13px; height: 13px; }
+.pp-pedir { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.pp-pedir svg { width: 14px; height: 14px; }

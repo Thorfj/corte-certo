@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caixa do dia — Barbozap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app/css/global.css">
+  <link rel="stylesheet" href="/app/css/financeiro.css?v=20261220a">
+  <link rel="stylesheet" href="/app/css/relatorio-pagina.css?v=20261220a">
+  <link rel="stylesheet" href="/app/css/caixa.css?v=20261220a">
+  <link rel="stylesheet" href="/app/css/responsivo.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/app/js/supabase-config.js"></script>
+  <script src="/app/js/onboarding-data.js"></script>
+  <script src="/app/js/crm-global.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+
+<body>
+  <div class="app">
+    <div id="crm-sidebar"></div>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1 class="page-title" style="margin:0">Financeiro</h1>
+      </div>
+      <nav class="sub-abas" aria-label="Financeiro">
+        <a class="sub-aba" href="/app/financeiro/"><i data-lucide="bar-chart-3"></i> Visão geral</a>
+        <a class="sub-aba ativa" href="/app/financeiro/caixa/" aria-current="page"><i data-lucide="calculator"></i> Caixa do dia</a>
+      </nav>
+
+      <!-- Dia -->
+      <div class="cx-topo">
+        <div class="cx-dia">
+          <button type="button" class="cx-seta" id="cx-anterior" aria-label="Dia anterior"><i data-lucide="chevron-left"></i></button>
+          <input type="date" id="cx-data" aria-label="Dia do caixa">
+          <button type="button" class="cx-seta" id="cx-proximo" aria-label="Próximo dia"><i data-lucide="chevron-right"></i></button>
+          <button type="button" class="fin-atalho" id="cx-hoje">Hoje</button>
+        </div>
+        <span class="cx-status" id="cx-status"></span>
+      </div>
+
+      <p class="fin-erro hidden" id="cx-erro"></p>
+      <div class="cx-aviso hidden" id="cx-mudou"></div>
+
+      <section>
+        <div class="fin-kpis cx-kpis" id="cx-kpis"></div>
+
+        <div class="fin-grade">
+          <div class="card fin-card">
+            <p class="fin-card-titulo">Entradas por forma de pagamento</p>
+            <div id="cx-formas"></div>
+          </div>
+
+          <div class="card fin-card">
+            <p class="fin-card-titulo">Conferência do dinheiro</p>
+            <form id="cx-form" class="cx-form" novalidate>
+              <div class="cx-campos">
+                <label class="cx-campo">
+                  <span>Troco no início do dia</span>
+                  <input type="text" inputmode="decimal" id="cx-troco" placeholder="0,00" autocomplete="off">
+                </label>
+                <label class="cx-campo">
+                  <span>Dinheiro contado na gaveta</span>
+                  <input type="text" inputmode="decimal" id="cx-contado" placeholder="0,00" autocomplete="off">
+                </label>
+              </div>
+              <div class="cx-conta" id="cx-conta"></div>
+              <label class="cx-campo">
+                <span>Observação <small>(opcional)</small></span>
+                <textarea id="cx-obs" rows="2" maxlength="1000" placeholder="Ex.: paguei R$ 20 de café com o dinheiro do caixa"></textarea>
+              </label>
+              <p class="fin-erro hidden" id="cx-form-erro"></p>
+              <button type="submit" class="btn btn-primary" id="cx-fechar">Fechar o caixa</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- A receber -->
+      <section>
+        <p class="fin-secao-titulo">A receber neste dia <span class="fin-secao-sub">(atendimentos que já passaram e ainda não foram pagos)</span></p>
+        <div class="card fin-card" id="cx-pendentes"></div>
+      </section>
+
+      <!-- Atendimentos -->
+      <section>
+        <p class="fin-secao-titulo">Atendimentos do dia</p>
+        <div class="card cx-tabela-wrap" style="padding:0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Cliente</th>
+                <th class="cx-col-prof">Profissional</th>
+                <th class="num">Valor</th>
+                <th>Situação</th>
+              </tr>
+            </thead>
+            <tbody id="cx-atend-body">
+              <tr><td colspan="5" class="loading">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app/js/caixa.js?v=20261220a"></script>
+</body>
+
+</html>

@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/app/css/global.css">
-  <link rel="stylesheet" href="/app/css/financeiro.css">
+  <link rel="stylesheet" href="/app/css/financeiro.css?v=20261220a">
+  <link rel="stylesheet" href="/app/css/relatorio-pagina.css?v=20261220a">
   <link rel="stylesheet" href="/app/css/responsivo.css">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -28,6 +29,10 @@
       <div class="page-header">
         <h1 class="page-title" style="margin:0">Financeiro</h1>
       </div>
+      <nav class="sub-abas" aria-label="Financeiro">
+        <a class="sub-aba ativa" href="/app/financeiro/" aria-current="page"><i data-lucide="bar-chart-3"></i> Visão geral</a>
+        <a class="sub-aba" href="/app/financeiro/caixa/"><i data-lucide="calculator"></i> Caixa do dia</a>
+      </nav>
 
       <!-- Período -->
       <div class="fin-periodo" id="fin-periodo">

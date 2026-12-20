@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/app/css/global.css">
-  <link rel="stylesheet" href="/app/css/configuracoes.css">
+  <link rel="stylesheet" href="/app/css/configuracoes.css?v=20261220a">
   <link rel="stylesheet" href="/app/css/responsivo.css">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -89,6 +89,21 @@
             Clique em <strong>Conectar de novo</strong> e, na tela do Google, marque a caixinha
             <strong>“Ver, editar, compartilhar e excluir permanentemente todas as agendas…”</strong> antes de continuar.
           </p>
+        </div>
+
+        <div class="card form-card hidden" id="card-agenda-celular" style="margin-top:20px">
+          <p class="card-section-title">Agenda no celular</p>
+          <p class="text-secondary card-section-desc">Os atendimentos aparecem no calendário do celular do barbeiro e se atualizam sozinhos. No iPhone, aparecem também no CarPlay.</p>
+          <p class="google-aviso hidden" id="ac-aviso"></p>
+          <div class="ac-lista" id="ac-lista"></div>
+          <details class="ac-ajuda">
+            <summary><i data-lucide="smartphone" style="width:16px;height:16px"></i> Como ver no celular</summary>
+            <ol>
+              <li><strong>Aceite o convite.</strong> O Google manda um e-mail dizendo que compartilhou a agenda "Barbozap — seu nome". Toque em <strong>Adicionar esta agenda</strong>.</li>
+              <li><strong>iPhone e CarPlay:</strong> em <strong>Ajustes › Calendário › Contas</strong> (no iOS 18: Ajustes › Apps › Calendário), adicione a conta Google desse mesmo e-mail com a opção Calendários ligada. Depois, no navegador do celular, abra <a href="https://calendar.google.com/calendar/syncselect" target="_blank" rel="noopener">calendar.google.com/calendar/syncselect</a>, marque "Barbozap — seu nome" e toque em Salvar. Pronto: os horários aparecem no app Calendário e no CarPlay.</li>
+              <li><strong>Android:</strong> abra o Google Agenda com o mesmo e-mail. A agenda "Barbozap — seu nome" aparece no menu; deixe a caixinha marcada.</li>
+            </ol>
+          </details>
         </div>
 
         <div class="card form-card assistente-card" id="card-assistente" style="margin-top:20px">
@@ -399,7 +414,8 @@
       </form>
     </div>
   </div>
-  <script src="/app/js/configuracoes.js"></script>
+  <script src="/app/js/agenda-celular.js?v=20261220a"></script>
+  <script src="/app/js/configuracoes.js?v=20261220a"></script>
 </body>
 
 </html>

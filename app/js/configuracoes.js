@@ -38,7 +38,7 @@ async function obterProfissionalAtual() {
   } = await supabaseClient.auth.getUser();
   const { data, error } = await supabaseClient
     .from("profissionais")
-    .select("id, acesso, tema")
+    .select("id, acesso, tema, atende_clientes")
     .eq("auth_user_id", user.id)
     .single();
   if (error) throw error;
@@ -189,6 +189,7 @@ async function configurarAparenciaEGoogle(barbearia) {
     cardGoogle.classList.add("hidden");
     cardHorario.classList.add("hidden");
   }
+  if (typeof AgendaCelular !== "undefined") AgendaCelular.iniciar(barbearia, profissional);
 }
 
 // ---------------- ABA GERAL — WhatsApp do bot ----------------
